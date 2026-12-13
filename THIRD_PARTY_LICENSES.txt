@@ -1,0 +1,28 @@
+第三方開源與授權聲明 (Third-Party Licenses & Notices)
+====================================================
+
+本軟體所有原始碼與內建 20 款紙張／布紋／竹簡／木紋／石紋背景材質均為原創製作，
+並使用以下開源詞庫與開發元件：
+
+1. OpenCC (Open Chinese Convert) Dictionaries
+   - 來源：https://github.com/BYVoid/OpenCC
+   - 授權：Apache License 2.0
+   - 檔案：Dict/STPhrases.txt, Dict/TWPhrases.txt, Dict/TWVariants.txt, Dict/TSPhrases.txt
+   - 完整授權條款見：Dict/OPENCC-LICENSE.txt
+
+2. .NET 8 Runtime & System.Text.Encoding.CodePages
+   - 來源：https://github.com/dotnet/runtime
+   - 授權：MIT License (Copyright (c) .NET Foundation and Contributors)
+
+3. Microsoft Edge WebView2 SDK
+   - 來源：https://developer.microsoft.com/microsoft-edge/webview2/
+   - 授權：Microsoft WebView2 SDK License (允許隨應用程式免費再散布)
+
+4. 內建試讀本古典文選
+   - 《蘭亭集序》（王羲之）、《陋室銘》（劉禹錫）、《岳陽樓記》（范仲淹）
+   - 授權：公有領域 (Public Domain)
+
+5. 2004 原版說明文件典藏（Legacy_2004原版說明典藏/）
+   - 來源：2004 年《中文電子書閱覽器 v2.0》（作者：林大右 / RookieStudio）
+   - 說明：依原版 donation.htm 免費自由散播條款完整保留原版說明手冊供懷舊參照，
+     與現代開源版程式碼獨立區隔，且不含舊版執行檔；原文件著作權仍歸原作者所有。

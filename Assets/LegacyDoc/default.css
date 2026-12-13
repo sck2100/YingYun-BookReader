@@ -1,0 +1,32 @@
+a:link { text-decoration: none ; color: #777EFF; font-size: 10pt }
+a:active { text-decoration: none ; color: #777EFF;font-size: 10pt } 
+a:visited { text-decoration: none ; color: #0022FF;font-size: 10pt } 
+a:hover { text-decoration: none; color: #0022FF ; font-size: 10pt; }
+
+BODY {
+font-family		: Tahoma,Verdana,Arial, Helvetica,新細明體;
+font-size		: 10pt;
+color			: #000000;}
+
+TD {
+font-family		: Tahoma,Verdana,Arial, Helvetica,新細明體;
+font-size		: 10pt;
+color			: #000000;}
+
+.HEAD1 {
+font-family		: Tahoma,Verdana,Arial, Helvetica,新細明體;
+font-size		: 11pt;
+font-weight		: bold;
+color			: white;
+background-color	: #5A5A7B;
+height 			: 23px;
+}
+
+.TD1 {
+font-family		: Tahoma,Verdana,Arial, Helvetica,新細明體;
+font-size		: 10pt;
+color			: #000000;
+border-color		: #efefef;
+border-width		: 1px;
+border-style		: solid;
+}

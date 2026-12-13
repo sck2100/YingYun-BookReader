@@ -1,0 +1,114 @@
+<html>
+<head>
+<title>中文電子書閱覽器</title>
+
+<LINK REL=stylesheet HREF="default.css" type="text/css">
+<script src="menu.js" LANGUAGE="JavaScript">
+</SCRIPT>
+</head>
+<body leftmargin=0 topmargin=0 rightmargin=0 bottommargin=0>
+<A name="Top">
+<center>
+<table width="760" border="0" cellspacing=0 cellpadding=0>
+<tr><td>
+<table width="100%" border="0" cellspacing=0 cellpadding=0>
+<tr><td><a href="http://www.rookie.idv.tw"><img border=0 width="387" height="73" src="Images/Logo.jpg"></a></td>
+<td align="right">
+<a style="font-size:9pt" href="mailto:rookieone@pchome.com.tw">聯絡我們</a><br><br><br>
+</td></tr></table>
+</td>
+</tr>
+<tr><td>
+<!-- Menu Table Start -->
+<table width="100%" height="26" cellspacing=0 cellpadding=0 border=0><tr>
+<td width=160 bgcolor="white" BACKGROUND="Images/MenuBG.gif"><a href="bookreader.htm" onMouseOver="turn_on('image1')" onMouseOut="turn('image1')"><img border="0" name="image1" width="220" height="26" src="Images/MenuReader.gif"></a></td>
+<td width=160 bgcolor="white" BACKGROUND="Images/MenuBG.gif"><a href="ietoolbox.htm" onMouseOver="turn_on('image2')" onMouseOut="turn('image2')"><img border="0" name="image2" width="220" height="26" src="Images/MenuIEToolBox.gif"></a></td>
+<td bgcolor="white" align="center" BACKGROUND="Images/MenuBG.gif">&nbsp;</td>
+<td bgcolor="white" align="center" BACKGROUND="Images/MenuBG.gif">&nbsp;</td>
+</tr></table>
+<!-- Menu Table End -->
+</td></tr>
+<tr><td height="2" bgcolor="#273851"></td></tr>
+<tr><td height="6" bgcolor="#646A6D"></td></tr>
+<!-- Body Table Start -->
+	<tr><td bgcolor="#7F8283">
+<table cellspacing=1 cellpadding=0 border=0 width="100%"><tr><td>
+
+<table cellspacing=0 cellpadding=0 border=0 width="100%">
+<!-- Body Left Table Start -->
+<tr><td width=150 bgcolor="#efefef" align="center" valign="top">
+<br>
+<table cellspacing=0 cellpadding=1 border=0 width=110>
+<tr><td height="22" class="TD1" onmouseover="leftmenu_on(this);" onmouseout="leftmenu_off(this);">&nbsp;<a href="bookreader/feature.htm" target="RightContent">功能簡介</a></td></tr>
+<tr><td height="22" class="TD1" onmouseover="leftmenu_on(this);" onmouseout="leftmenu_off(this);">&nbsp;<a href="bookreader/screenshoot.htm" target="RightContent">範例圖片</a></td></tr>
+<tr><td height="22" class="TD1" onmouseover="leftmenu_on(this);" onmouseout="leftmenu_off(this);">&nbsp;<a href="bookreader/download.htm" target="RightContent">立即下載</a></td></tr>
+<tr><td height="22" class="TD1" onmouseover="leftmenu_on(this);" onmouseout="leftmenu_off(this);">&nbsp;<a href="bookreader/history.htm" target="RightContent">版本演進</a></td></tr>
+<tr><td height="22" class="TD1" onmouseover="leftmenu_on(this);" onmouseout="leftmenu_off(this);">&nbsp;<a href="manual/bookreader/Help.htm" target="_blank">線上手冊</a></td></tr>
+<tr><td height="22" class="TD1" onmouseover="leftmenu_on(this);" onmouseout="leftmenu_off(this);">&nbsp;<a href="bookreader/register.htm" target="RightContent">如何註冊</a></td></tr>
+<tr><td height="22" class="TD1" onmouseover="leftmenu_on(this);" onmouseout="leftmenu_off(this);">&nbsp;<a href="bookreader/links.htm" target="RightContent">相關連結</a></td></tr>
+</table>
+</td>
+<!-- Body Left Table End -->
+<!-- Body Right Table Start -->
+<td bgcolor="white" valign="top">
+<iframe SCROLLING=NO FRAMEBORDER=0 width=100% height=1100 name="RightContent" src="bookreader/feature.htm">
+</iframe>
+</td></tr>
+</table>
+<!-- Body Right Table End -->
+</td></tr></table>
+<!-- Body Table End -->
+</td></tr></table>
+<br><br>
+<table><tr><td width=100>
+<!--ONESTAT SCRIPTCODE START-->
+<!--
+// Modification of this code is not allowed and will permanently disable your account!
+// Account ID: 181649
+// Site URL  :
+// Copyright (C) 2002,2003 OneStat.com All Rights Reserved
+-->
+<div id="OneStatTag"><table border='0' cellpadding='0' cellspacing='0'><tr><td align='center'>
+<SCRIPT LANGUAGE="JavaScript" TYPE="text/javascript">
+<!--
+function OneStat_Pageview()
+{
+    var d=document;
+    var sid="181649";
+    var CONTENTSECTION="";
+    var CUSTOMDATA="";
+    var osp_URL=d.URL;
+    var osp_Title=d.title;
+    var t=new Date();
+    var p="http"+(document.URL.indexOf('https:')==0?'s':'')+"://stat.onestat.com/stat.aspx?tagver=2&sid="+sid;
+    p+="&url="+escape(osp_URL);
+    p+="&ti="+escape(osp_Title);
+    p+="&section="+escape(CONTENTSECTION);
+    p+="&custom="+escape(CUSTOMDATA);
+    p+="&rf="+escape(parent==self?window.document.referrer:top.document.referrer);
+    p+="&tz="+escape(t.getTimezoneOffset());
+    p+="&ch="+escape(t.getHours());
+    p+="&js=1";
+    p+="&ul="+escape(navigator.appName=="Netscape"?navigator.language:navigator.userLanguage);
+    if(typeof(screen)=="object"){
+       p+="&sr="+screen.width+"x"+screen.height;p+="&cd="+screen.colorDepth;
+       p+="&jo="+(navigator.javaEnabled()?"Yes":"No");
+    }
+    d.write('<A HREF="http://www.onestat.com/asp/login.asp?sid='+sid+'" target=_blank><IMG ID="ONESTAT_TAG" BORDER="0" SRC="'+p+'" ALT="This Site Tracked by OneStat.com"></A>');
+}
+
+OneStat_Pageview();
+//-->
+</SCRIPT>
+<NOSCRIPT>
+<A HREF="http://www.onestat.com/asp/login.asp?sid=181649" target=_blank><IMG BORDER="0" SRC="http://stat.onestat.com/stat.aspx?tagver=2&sid=181649&js=No&" ALT="This Site Tracked by OneStat.com" ></A>
+</NOSCRIPT>
+</td></tr><tr><td align='center'><div style="DISPLAY: inline; FONT-WEIGHT: bold; FONT-SIZE: 8pt; COLOR: black; FONT-FAMILY: 'Times New Roman'; HEIGHT: 15px"><a href="http://www.onestat.com" style="text-decoration:none; COLOR: black;" target=_blank>OneStat</a></div></td></tr></table></div>
+<!--ONESTAT SCRIPTCODE END-->
+</td><td>
+Copyright 2002-2003 RookieStudio. All Rights reserved.
+</td></tr></table>
+<p>
+</center>
+</body>
+</html>
