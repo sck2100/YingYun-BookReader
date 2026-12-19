@@ -163,11 +163,12 @@ public partial class MainWindow : Window
         {
             Title = "開啟電子書檔案",
             Multiselect = true,
-            Filter = "所有支援電子書 (*.txt;*.pdf;*.epub;*.updb;*.pdb;*.docx;*.html;*.htm;*.md)|*.txt;*.pdf;*.epub;*.updb;*.pdb;*.docx;*.html;*.htm;*.md|" +
+            Filter = "所有支援電子書 (*.txt;*.pdf;*.epub;*.mobi;*.azw;*.updb;*.pdb;*.docx;*.html;*.htm;*.md)|*.txt;*.pdf;*.epub;*.mobi;*.azw;*.updb;*.pdb;*.docx;*.html;*.htm;*.md|" +
                      "純文字檔 (*.txt)|*.txt|" +
                      "PDF 電子書 (*.pdf)|*.pdf|" +
-                     "好讀 / PalmDB 電子書 (*.updb;*.pdb)|*.updb;*.pdb|" +
                      "EPUB 電子書 (*.epub)|*.epub|" +
+                     "Kindle 電子書 (*.mobi;*.azw)|*.mobi;*.azw|" +
+                     "好讀 / PalmDB 電子書 (*.updb;*.pdb)|*.updb;*.pdb|" +
                      "Word 文件 (*.docx)|*.docx|" +
                      "網頁檔 (*.html;*.htm)|*.html;*.htm|" +
                      "Markdown (*.md)|*.md|" +

@@ -9,7 +9,7 @@
     <AssemblyName>鶯韻中文電子書閱覽器</AssemblyName>
     <RootNamespace>ModernBookReader</RootNamespace>
     <ApplicationIcon>app.ico</ApplicationIcon>
-    <Version>3.0.5</Version>
+    <Version>3.0.6</Version>
     <Product>鶯韻・中文電子書閱覽器</Product>
     <Description>鶯韻（YingYun）現代雅致書卷風中文電子書閱覽器（直排／橫排雙頁、OpenCC 繁簡轉換、多種格式支援）</Description>
   </PropertyGroup>
