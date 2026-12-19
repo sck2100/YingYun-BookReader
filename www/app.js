@@ -600,7 +600,7 @@
       return;
     }
 
-    showToast('正在載入書籍…', 1500);
+    showToast(t('toastLoading'), 1500);
     try {
       const encoding = opts.encoding || 'auto';
       const reflow = opts.reflow !== undefined ? opts.reflow : settings.autoReflow;
@@ -637,7 +637,7 @@
       }
 
       addRecentBook(res.book, savedPos ? savedPos.percent : 0);
-      showToast(`已開啟《${res.book.title}》（${res.book.detectedEncoding}）`);
+      showToast(t('toastOpened', { title: res.book.title, enc: res.book.detectedEncoding }));
     } catch (err) {
       showToast(`無法開啟檔案：${err.message}`, 4000);
     }
