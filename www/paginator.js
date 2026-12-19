@@ -34,6 +34,7 @@ class BookPaginator {
   _isFullWidth(code) {
     return (
       (code >= 0x2E80 && code <= 0x9FFF) ||
+      (code >= 0xAC00 && code <= 0xD7AF) ||
       (code >= 0xF900 && code <= 0xFAFF) ||
       (code >= 0xFE10 && code <= 0xFE6F) ||
       (code >= 0xFF00 && code <= 0xFF60) ||
@@ -41,6 +42,14 @@ class BookPaginator {
       (code >= 0x3000 && code <= 0x303F) ||
       (code >= 0x20000 && code <= 0x2FA1F)
     );
+  }
+
+  _hasRtlScript(str) {
+    return /[\u0600-\u06FF\u0750-\u077F\u08A0-\u08FF\uFB50-\uFDFF\uFE70-\uFEFF]/.test(str);
+  }
+
+  _hasCjk(str) {
+    return /[\u3040-\u30FF\u4E00-\u9FFF]/.test(str);
   }
 
   _measureAdvance(ch, fontSize, charSpacing, isVertical) {
@@ -159,6 +168,7 @@ class BookPaginator {
     } = opts;
 
     const isVertical = direction === 'vertical';
+    const isHorizontalRtl = direction === 'horizontal-rtl';
     const usableW = Math.max(120, pageWidth - padX * 2);
     const usableH = Math.max(120, pageHeight - padY * 2);
 
@@ -313,17 +323,102 @@ class BookPaginator {
       let continuationPrefix = '';
 
       if (bType === 'paragraph') {
-        if (!rawText.startsWith('　') && !rawText.startsWith('• ') && !rawText.startsWith('──')) {
+        if (!isHorizontalRtl && this._hasCjk(rawText) && !rawText.startsWith('　') && !rawText.startsWith('• ') && !rawText.startsWith('──')) {
           prefix = '　　';
         }
       } else if (isList) {
-        const nest = '　'.repeat(Math.max(0, Math.min(3, block.level || 0)));
+        const nest = isHorizontalRtl ? '  '.repeat(Math.max(0, Math.min(3, block.level || 0))) : '　'.repeat(Math.max(0, Math.min(3, block.level || 0)));
         const marker = block.meta || '•';
         prefix = `${nest}${marker} `;
-        continuationPrefix = `${nest}　`;
+        continuationPrefix = isHorizontalRtl ? `${nest}  ` : `${nest}　`;
       }
 
-      // Break rawText into lines cleanly
+      const isRtlBlock = isHorizontalRtl || (!isVertical && this._hasRtlScript(rawText));
+
+      // Word-level connected-script wrapping for Persian / Arabic RTL text
+      // (measures whole words so cursive shaping width stays accurate and words never break mid-glyph)
+      if (!isVertical && isRtlBlock && !isCode) {
+        const tokens = rawText.match(/\S+|\s+/g) || [rawText];
+        let lineText = '';
+        let lineStartOrig = 0;
+        let curOrigPos = 0;
+        let lineIdxInBlock = 0;
+
+        const emitRtlLine = (txt, origStart, origEnd) => {
+          const linePrefix = lineIdxInBlock === 0 ? prefix : continuationPrefix;
+          const full = linePrefix + txt;
+          let lineStyles = null;
+          if (rawStyles) {
+            lineStyles = new Uint8Array(full.length);
+            for (let k = 0; k < Math.min(txt.length, rawStyles.length - origStart); k++) {
+              lineStyles[linePrefix.length + k] = rawStyles[origStart + k];
+            }
+          }
+          pushLine({
+            text: full,
+            styles: lineStyles,
+            blockType: bType,
+            headingLevel,
+            isHeading,
+            isBlank: false,
+            isDivider: false,
+            isRtlLine: true,
+            isTableHeader: isTable && block.meta === 'header',
+            meta: lineIdxInBlock === 0 ? (block.meta || null) : null,
+            effFontSize,
+            blockIndex: bi,
+            charStart: runningCharOffset + origStart,
+            charEnd: runningCharOffset + origEnd
+          });
+          lineIdxInBlock++;
+        };
+
+        for (let ti = 0; ti < tokens.length; ti++) {
+          const tok = tokens[ti];
+          const tokStart = curOrigPos;
+          curOrigPos += tok.length;
+
+          // Skip leading whitespace at the start of a wrapped line
+          if (lineText.length === 0 && /^\s+$/.test(tok)) {
+            lineStartOrig = curOrigPos;
+            continue;
+          }
+
+          const linePrefix = lineIdxInBlock === 0 ? prefix : continuationPrefix;
+          const candidate = lineText + tok;
+          const w = this.ctx.measureText(linePrefix + candidate).width;
+          if (w > effMaxExtent && lineText.length > 0) {
+            const trimmedEnd = lineText.replace(/\s+$/, '');
+            emitRtlLine(trimmedEnd, lineStartOrig, lineStartOrig + trimmedEnd.length);
+            lineText = /^\s+$/.test(tok) ? '' : tok;
+            lineStartOrig = /^\s+$/.test(tok) ? curOrigPos : tokStart;
+          } else {
+            if (lineText.length === 0) lineStartOrig = tokStart;
+            lineText = candidate;
+          }
+        }
+        if (lineText.trim().length > 0) {
+          const trimmedEnd = lineText.replace(/\s+$/, '');
+          emitRtlLine(trimmedEnd, lineStartOrig, lineStartOrig + trimmedEnd.length);
+        }
+
+        if (isHeading && headingLevel <= 2 && currentLines.length > 0 && currentLines.length < linesPerPage) {
+          pushLine({
+            text: '',
+            styles: null,
+            blockType: 'blank',
+            isHeading: false,
+            isBlank: true,
+            blockIndex: bi,
+            charStart: runningCharOffset + rawText.length,
+            charEnd: runningCharOffset + rawText.length
+          });
+        }
+        runningCharOffset += rawText.length;
+        continue;
+      }
+
+      // Break rawText into lines cleanly (CJK / Latin / Korean)
       const len = rawText.length;
       let pos = 0;
       let lineIdxInBlock = 0;

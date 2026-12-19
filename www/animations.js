@@ -58,13 +58,14 @@ class PageFlipAnimator {
    */
   play(oldSnap, opts) {
     this.cancel();
-    const { type, duration, forward, isVertical, isDouble } = opts;
+    const { type, duration, forward, isVertical, isRtlBook, isDouble } = opts;
     if (!oldSnap || type === 'none' || duration <= 0) return;
 
     // Physical reading direction:
-    // Vertical Chinese book (RTL): advancing forward turns the LEFT page toward the RIGHT (+1).
-    // Horizontal Western book (LTR): advancing forward turns the RIGHT page toward the LEFT (-1).
-    const turnLeftToRight = isVertical ? forward : !forward;
+    // Vertical CJK (RTL) & Persian/Arabic Horizontal-RTL: advancing forward turns LEFT page toward RIGHT.
+    // Horizontal LTR (English/Korean/etc.): advancing forward turns RIGHT page toward LEFT.
+    const rtlBook = isRtlBook !== undefined ? isRtlBook : isVertical;
+    const turnLeftToRight = rtlBook ? forward : !forward;
 
     switch (type) {
       case 'bookflip':

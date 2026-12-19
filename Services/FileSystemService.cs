@@ -36,7 +36,10 @@ public class FileSystemService
         "思源宋體", "Noto Serif TC", "Noto Serif CJK TC",
         "思源黑體", "Noto Sans TC", "Noto Sans CJK TC",
         "王漢宗", "文鼎", "華康", "方正",
-        "楷體", "KaiTi", "仿宋", "FangSong", "宋體", "SimSun", "微軟雅黑", "Microsoft YaHei"
+        "楷體", "KaiTi", "仿宋", "FangSong", "宋體", "SimSun", "微軟雅黑", "Microsoft YaHei",
+        "Yu Mincho", "游明朝", "Meiryo", "メイリオ", "MS Mincho",
+        "Malgun Gothic", "맑은 고딕", "Batang",
+        "Vazirmatn", "B Nazanin", "Tahoma", "Segoe UI", "Georgia"
     };
 
     public string AppDir { get; }
@@ -46,7 +49,7 @@ public class FileSystemService
     public string LegacyHelpPath { get; }
     public string DataDir { get; }
 
-    private const string BundleVersion = "3.1.0-yingyun";
+    private const string BundleVersion = "3.2.0-yingyun";
 
     public FileSystemService()
     {

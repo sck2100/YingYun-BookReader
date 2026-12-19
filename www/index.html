@@ -1,9 +1,9 @@
 <!DOCTYPE html>
-<html lang="zh-Hant">
+<html lang="zh-TW" dir="ltr">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>鶯韻・中文電子書閱覽器</title>
+  <title data-i18n="appTitle">鶯韻・中文電子書閱覽器</title>
   <link rel="stylesheet" href="styles.css" />
 </head>
 <body class="chrome-warm">
@@ -12,16 +12,24 @@
     <header id="topChrome" class="top-chrome">
       <!-- Book Tabs Bar -->
       <div class="tabs-row">
-        <div class="brand-pill" title="鶯韻・中文電子書閱覽器 (YingYun)">
-          <span class="brand-seal">鶯</span>
-          <span class="brand-name">鶯韻・中文電子書閱覽器</span>
+        <div class="brand-pill" data-i18n-title="appTitle" title="鶯韻・中文電子書閱覽器">
+          <span class="brand-seal" data-i18n="brandSeal">鶯</span>
+          <span class="brand-name" data-i18n="brandName">鶯韻・中文電子書閱覽器</span>
         </div>
         <div id="bookTabs" class="book-tabs"></div>
         <div class="tabs-actions">
-          <button id="btnOpenFileTop" class="icon-btn subtle" title="開啟檔案 (Ctrl+O)">
+          <select id="selQuickLang" class="compact-select lang-select" data-i18n-title="tipLanguage" title="切換介面語言">
+            <option value="zh-TW">繁體中文</option>
+            <option value="zh-CN">简体中文</option>
+            <option value="en">English</option>
+            <option value="ja">日本語</option>
+            <option value="ko">한국어</option>
+            <option value="fa">فارسی</option>
+          </select>
+          <button id="btnOpenFileTop" class="icon-btn subtle" data-i18n-title="tipOpenFile" title="開啟檔案 (Ctrl+O)">
             <svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg>
           </button>
-          <button id="btnFullscreen" class="icon-btn subtle" title="全螢幕閱讀 (Alt+Enter / F11)">
+          <button id="btnFullscreen" class="icon-btn subtle" data-i18n-title="tipFullscreen" title="全螢幕閱讀 (Alt+Enter / F11)">
             <svg viewBox="0 0 24 24"><path d="M8 3H5a2 2 0 0 0-2 2v3m18 0V5a2 2 0 0 0-2-2h-3m0 18h3a2 2 0 0 0 2-2v-3M3 16v3a2 2 0 0 0 2 2h3"/></svg>
           </button>
         </div>
@@ -30,21 +38,21 @@
       <!-- Main Ribbon Toolbar -->
       <div class="toolbar-row">
         <div class="tool-group">
-          <button id="btnToggleSidebar" class="tool-btn" title="切換側邊欄（資料夾／章節／書籤／搜尋）">
+          <button id="btnToggleSidebar" class="tool-btn" data-i18n-title="tipSidebar" title="切換側邊欄">
             <svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="2"/><line x1="9" y1="4" x2="9" y2="20"/></svg>
-            <span>側邊欄</span>
+            <span data-i18n="tbSidebar">側邊欄</span>
           </button>
-          <button id="btnOpenFile" class="tool-btn" title="開啟檔案 (Ctrl+O)">
+          <button id="btnOpenFile" class="tool-btn" data-i18n-title="tipOpenFile" title="開啟檔案 (Ctrl+O)">
             <svg viewBox="0 0 24 24"><path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z"/></svg>
-            <span>開檔</span>
+            <span data-i18n="tbOpen">開檔</span>
           </button>
-          <button id="btnOpenUrl" class="tool-btn" title="開啟網址閱讀 (Ctrl+U)">
+          <button id="btnOpenUrl" class="tool-btn" data-i18n-title="tipOpenUrl" title="開啟網址閱讀 (Ctrl+U)">
             <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><line x1="2" y1="12" x2="22" y2="12"/><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/></svg>
-            <span>網址</span>
+            <span data-i18n="tbUrl">網址</span>
           </button>
-          <button id="btnSaveAs" class="tool-btn" title="另存純文字檔 (Ctrl+S)">
+          <button id="btnSaveAs" class="tool-btn" data-i18n-title="tipSaveAs" title="另存純文字檔 (Ctrl+S)">
             <svg viewBox="0 0 24 24"><path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"/><polyline points="17 21 17 13 7 13 7 21"/><polyline points="7 3 7 8 15 8"/></svg>
-            <span>另存</span>
+            <span data-i18n="tbSave">另存</span>
           </button>
         </div>
 
@@ -52,18 +60,18 @@
 
         <!-- Reading Mode & Direction -->
         <div class="tool-group">
-          <button id="btnDirection" class="tool-btn active-accent" title="切換直式（由右至左）／橫式（由左至右）">
+          <button id="btnDirection" class="tool-btn active-accent" data-i18n-title="tipDirection" title="切換排版方向">
             <svg viewBox="0 0 24 24"><path d="M18 4v16M12 4v16M6 4v12m0 0-3-3m3 3 3-3"/></svg>
-            <span id="lblDirection">直排</span>
+            <span id="lblDirection" data-i18n="tbDirVertical">直排</span>
           </button>
-          <button id="btnSpreadMode" class="tool-btn" title="切換雙頁展開／單頁閱讀">
+          <button id="btnSpreadMode" class="tool-btn" data-i18n-title="tipSpread" title="切換雙頁展開／單頁閱讀">
             <svg viewBox="0 0 24 24"><path d="M2 5h8a2 2 0 0 1 2 2v13a1.5 1.5 0 0 0-1.5-1.5H2zM22 5h-8a2 2 0 0 0-2 2v13a1.5 1.5 0 0 1 1.5-1.5H22z"/></svg>
-            <span id="lblSpreadMode">雙頁</span>
+            <span id="lblSpreadMode" data-i18n="tbSpreadDouble">雙頁</span>
           </button>
-          <button id="btnPrevFile" class="icon-btn" title="上一個檔案 (Ctrl+←)">
+          <button id="btnPrevFile" class="icon-btn" data-i18n-title="tipPrevFile" title="上一個檔案 (Ctrl+←)">
             <svg viewBox="0 0 24 24"><polyline points="15 18 9 12 15 6"/><line x1="6" y1="6" x2="6" y2="18"/></svg>
           </button>
-          <button id="btnNextFile" class="icon-btn" title="下一個檔案 (Ctrl+→)">
+          <button id="btnNextFile" class="icon-btn" data-i18n-title="tipNextFile" title="下一個檔案 (Ctrl+→)">
             <svg viewBox="0 0 24 24"><polyline points="9 18 15 12 9 6"/><line x1="18" y1="6" x2="18" y2="18"/></svg>
           </button>
         </div>
@@ -72,36 +80,36 @@
 
         <!-- Quick Typography -->
         <div class="tool-group">
-          <select id="selQuickFont" class="compact-select font-select" title="選擇閱讀字型"></select>
+          <select id="selQuickFont" class="compact-select font-select" data-i18n-title="tipFont" title="選擇閱讀字型"></select>
           <div class="stepper">
-            <button id="btnFontDec" class="step-btn" title="縮小字體">A-</button>
+            <button id="btnFontDec" class="step-btn" data-i18n-title="tipFontDec" title="縮小字體">A-</button>
             <span id="lblFontSize" class="step-val">22</span>
-            <button id="btnFontInc" class="step-btn" title="放大字體">A+</button>
+            <button id="btnFontInc" class="step-btn" data-i18n-title="tipFontInc" title="放大字體">A+</button>
           </div>
-          <button id="btnBold" class="icon-btn text-style-btn" title="粗體字"><strong>B</strong></button>
-          <button id="btnItalic" class="icon-btn text-style-btn" title="斜體字"><em>I</em></button>
+          <button id="btnBold" class="icon-btn text-style-btn" data-i18n-title="tipBold" title="粗體字"><strong>B</strong></button>
+          <button id="btnItalic" class="icon-btn text-style-btn" data-i18n-title="tipItalic" title="斜體字"><em>I</em></button>
         </div>
 
         <div class="tool-divider"></div>
 
         <!-- Encoding, Conversion & Reflow -->
         <div class="tool-group">
-          <select id="selConvert" class="compact-select" title="繁簡與台灣慣用語轉換">
-            <option value="none">原文顯示</option>
-            <option value="s2tw">簡→台灣正體</option>
-            <option value="s2t">簡→標準繁體</option>
-            <option value="t2s">繁→簡體</option>
+          <select id="selConvert" class="compact-select" data-i18n-title="tipConvert" title="繁簡與台灣慣用語轉換">
+            <option value="none" data-i18n="convNone">原文顯示</option>
+            <option value="s2tw" data-i18n="convS2tw">簡→台灣正體</option>
+            <option value="s2t" data-i18n="convS2t">簡→標準繁體</option>
+            <option value="t2s" data-i18n="convT2s">繁→簡體</option>
           </select>
-          <select id="selEncoding" class="compact-select enc-select" title="文字檔內碼">
-            <option value="auto">自動編碼</option>
+          <select id="selEncoding" class="compact-select enc-select" data-i18n-title="tipEncoding" title="文字檔內碼">
+            <option value="auto" data-i18n="encAuto">自動編碼</option>
             <option value="utf-8">UTF-8</option>
             <option value="big5">Big5</option>
             <option value="gb18030">GBK/GB18030</option>
             <option value="utf-16le">UTF-16</option>
           </select>
-          <button id="btnReflow" class="tool-btn" title="自動重新斷行（整理舊版固定字寬換行之純文字檔）">
+          <button id="btnReflow" class="tool-btn" data-i18n-title="tipReflow" title="自動重新斷行">
             <svg viewBox="0 0 24 24"><line x1="4" y1="6" x2="20" y2="6"/><line x1="4" y1="12" x2="20" y2="12"/><line x1="4" y1="18" x2="14" y2="18"/></svg>
-            <span>斷行</span>
+            <span data-i18n="tbReflow">斷行</span>
           </button>
         </div>
 
@@ -109,27 +117,27 @@
 
         <!-- Appearance, AutoFlip, Settings -->
         <div class="tool-group">
-          <button id="btnQuickBg" class="tool-btn" title="快速切換頁面背景材質與紙色">
+          <button id="btnQuickBg" class="tool-btn" data-i18n-title="tipQuickBg" title="快速切換頁面背景">
             <svg viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><polyline points="21 15 16 10 5 21"/></svg>
-            <span>紙張背景</span>
+            <span data-i18n="tbBg">紙張背景</span>
           </button>
-          <button id="btnAutoFlip" class="tool-btn" title="自動翻頁">
+          <button id="btnAutoFlip" class="tool-btn" data-i18n-title="tipAutoFlip" title="自動翻頁">
             <svg viewBox="0 0 24 24"><polygon points="5 3 19 12 5 21 5 3"/></svg>
-            <span id="lblAutoFlip">自動翻頁</span>
+            <span id="lblAutoFlip" data-i18n="tbAutoFlip">自動翻頁</span>
           </button>
-          <button id="btnAddBookmark" class="icon-btn" title="加入目前頁次書籤 (Ctrl+D)">
+          <button id="btnAddBookmark" class="icon-btn" data-i18n-title="tipBookmark" title="加入目前頁次書籤 (Ctrl+D)">
             <svg viewBox="0 0 24 24"><path d="M19 21l-7-5-7 5V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2z"/></svg>
           </button>
-          <button id="btnJumpPage" class="icon-btn" title="前往指定頁次 (Ctrl+G)">
+          <button id="btnJumpPage" class="icon-btn" data-i18n-title="tipJumpPage" title="前往指定頁次 (Ctrl+G)">
             <svg viewBox="0 0 24 24"><polyline points="9 14 4 9 9 4"/><path d="M20 20v-7a4 4 0 0 0-4-4H4"/></svg>
           </button>
-          <button id="btnSettings" class="tool-btn" title="詳細閱讀與外觀設定">
+          <button id="btnSettings" class="tool-btn" data-i18n-title="tipSettings" title="詳細閱讀與外觀設定">
             <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9c.26.6.85 1 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
-            <span>設定</span>
+            <span data-i18n="tbSettings">設定</span>
           </button>
-          <button id="btnAbout" class="tool-btn" title="關於本軟體與開源授權">
+          <button id="btnAbout" class="tool-btn" data-i18n-title="tipAbout" title="關於本軟體與開源授權">
             <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><line x1="12" y1="16" x2="12" y2="12"/><line x1="12" y1="8" x2="12.01" y2="8"/></svg>
-            <span>關於</span>
+            <span data-i18n="tbAbout">關於</span>
           </button>
         </div>
       </div>
@@ -140,17 +148,17 @@
       <!-- Left Sidebar -->
       <aside id="sidebar" class="sidebar">
         <div class="sidebar-tabs five-tabs">
-          <button class="side-tab active" data-panel="chapters">章節</button>
-          <button class="side-tab" data-panel="files">資料夾</button>
-          <button class="side-tab" data-panel="search">搜尋</button>
-          <button class="side-tab" data-panel="bookmarks">書籤</button>
-          <button class="side-tab" data-panel="about">關於</button>
+          <button class="side-tab active" data-panel="chapters" data-i18n="sideChapters">章節</button>
+          <button class="side-tab" data-panel="files" data-i18n="sideFiles">資料夾</button>
+          <button class="side-tab" data-panel="search" data-i18n="sideSearch">搜尋</button>
+          <button class="side-tab" data-panel="bookmarks" data-i18n="sideBookmarks">書籤</button>
+          <button class="side-tab" data-panel="about" data-i18n="sideAbout">關於</button>
         </div>
 
         <!-- Chapters Panel -->
         <div id="panel-chapters" class="side-panel active">
           <div class="panel-header">
-            <span id="chapterCountLabel">尚未開啟書籍</span>
+            <span id="chapterCountLabel" data-i18n="noBookOpen">尚未開啟書籍</span>
           </div>
           <div id="chapterList" class="panel-list"></div>
         </div>
@@ -160,12 +168,12 @@
           <div class="folder-controls">
             <select id="selDrive" class="compact-select full-width"></select>
             <div class="folder-bar">
-              <button id="btnDirUp" class="icon-btn" title="上一層資料夾">
+              <button id="btnDirUp" class="icon-btn" title="Up">
                 <svg viewBox="0 0 24 24"><polyline points="18 15 12 9 6 15"/></svg>
               </button>
-              <input id="inpDirPath" type="text" class="path-input" title="目前路徑，按 Enter 切換" />
+              <input id="inpDirPath" type="text" class="path-input" />
               <select id="selFileFilter" class="compact-select filter-select">
-                <option value="all">全部支援</option>
+                <option value="all" data-i18n="filterAll">全部支援</option>
                 <option value=".txt">TXT</option>
                 <option value=".pdf">PDF</option>
                 <option value=".epub">EPUB</option>
@@ -184,18 +192,18 @@
         <!-- Full-Text Search Panel -->
         <div id="panel-search" class="side-panel">
           <div class="search-box">
-            <input id="inpSearch" type="text" placeholder="輸入關鍵字搜尋全書… (Enter)" />
-            <button id="btnDoSearch" class="primary-btn small">搜尋</button>
+            <input id="inpSearch" type="text" data-i18n-placeholder="searchPlaceholder" placeholder="輸入關鍵字搜尋全書… (Enter)" />
+            <button id="btnDoSearch" class="primary-btn small" data-i18n="btnSearch">搜尋</button>
           </div>
-          <div id="searchStatus" class="panel-header">輸入關鍵字尋找出現頁次</div>
+          <div id="searchStatus" class="panel-header" data-i18n="searchPrompt">輸入關鍵字尋找出現頁次</div>
           <div id="searchResults" class="panel-list"></div>
         </div>
 
         <!-- Bookmarks Panel -->
         <div id="panel-bookmarks" class="side-panel">
           <div class="panel-header">
-            <span>本書書籤</span>
-            <button id="btnPanelAddBm" class="link-btn">+ 加入目前位置</button>
+            <span data-i18n="bookBookmarks">本書書籤</span>
+            <button id="btnPanelAddBm" class="link-btn" data-i18n="addCurrentBm">+ 加入目前位置</button>
           </div>
           <div id="bookmarkList" class="panel-list"></div>
         </div>
@@ -204,36 +212,34 @@
         <div id="panel-about" class="side-panel">
           <div class="about-panel-body">
             <div class="about-hero">
-              <div class="seal-stamp small">鶯韻</div>
+              <div class="seal-stamp small" data-i18n="brandStamp">鶯韻</div>
               <div>
-                <div class="about-title">鶯韻・中文電子書閱覽器</div>
-                <div class="about-ver">YingYun Reader · 開源現代版 v3.1</div>
+                <div class="about-title" data-i18n="appTitle">鶯韻・中文電子書閱覽器</div>
+                <div class="about-ver" data-i18n="aboutSubtitle">YingYun Reader · 開源現代版 v3.2</div>
               </div>
             </div>
 
             <div class="about-badges">
-              <span class="about-badge primary">完全開源 · MIT 授權</span>
-              <span class="about-badge">免費自由分享</span>
+              <span class="about-badge primary" data-i18n="aboutBadgeMit">完全開源 · MIT 授權</span>
+              <span class="about-badge" data-i18n="aboutBadgeFree">免費自由分享 · 完全離線</span>
             </div>
 
             <div class="about-card">
-              <h5>緣起與致敬</h5>
-              <p>本軟體參考並致敬 2004 年由 <strong>林大右（RookieStudio）</strong> 開發的經典免費軟體《中文電子書閱覽器》之閱讀理念。</p>
-              <p>當年原版僅支援至 Windows XP 時代，為延續原作者「專為華人設計直排閱讀、免費分享給愛書人」的精神，本版以現代 Windows 10/11 原生技術<strong>從零完全獨立重寫</strong>。</p>
-              <button id="btnOpenLegacyHelpSide" class="secondary-btn small hidden" style="margin-top:4px;width:100%">回味 2004 原版圖文說明書 (Help.htm)</button>
+              <h5 data-i18n="aboutOriginTitle">緣起與致敬</h5>
+              <p data-i18n="aboutOriginText">本軟體參考並致敬 2004 年由 林大右（RookieStudio） 開發的經典免費軟體《中文電子書閱覽器》之閱讀理念。為延續免費分享給愛書人的精神，本版以 .NET 8 + WebView2 從零完全獨立重寫。</p>
+              <button id="btnOpenLegacyHelpSide" class="secondary-btn small hidden" style="margin-top:4px;width:100%" data-i18n="btnLegacyHelp">回味 2004 原版圖文說明書 (Help.htm)</button>
             </div>
 
             <div class="about-card">
-              <h5>開源與清淨聲明</h5>
+              <h5 data-i18n="aboutOpenTitle">開源與清淨聲明</h5>
               <ul>
-                <li><strong>100% 獨立原創程式碼</strong>，未包含原版任何執行檔、圖片或詞庫檔案。</li>
-                <li>內建 <strong>20 款原創演算法生成紙紋</strong>，開放自由使用與擴充。</li>
-                <li>繁簡與台灣慣用語轉換採用 <strong>OpenCC</strong>（Apache-2.0 開源授權）詞庫。</li>
-                <li>開發框架：.NET 8（MIT）與 Microsoft Edge WebView2。</li>
+                <li><strong>MIT License</strong> — 100% original code &amp; 20 procedural paper textures.</li>
+                <li><strong>OpenCC</strong> (Apache-2.0) &amp; <strong>PdfPig</strong> (Apache-2.0).</li>
+                <li><strong>.NET 8</strong> (MIT) &amp; Microsoft Edge WebView2.</li>
               </ul>
             </div>
 
-            <p class="about-footnote">歡迎自由免費散播、修改與延續這份中文閱讀體驗。</p>
+            <p class="about-footnote" data-i18n="aboutFootnote">歡迎自由免費散播、修改與延續這份閱讀體驗。</p>
           </div>
         </div>
       </aside>
@@ -244,10 +250,10 @@
         <section id="welcomeView" class="welcome-view">
           <div class="welcome-card">
             <div class="welcome-emblem">
-              <div class="seal-stamp">鶯韻</div>
+              <div class="seal-stamp" data-i18n="brandStamp">鶯韻</div>
               <div class="welcome-titles">
-                <h1>鶯韻・中文電子書閱覽器</h1>
-                <p class="subtitle">如黃鶯清韻般伴讀——經典直排雙頁書卷體驗，為現代 Windows 獨立打造</p>
+                <h1 data-i18n="appTitle">鶯韻・中文電子書閱覽器</h1>
+                <p class="subtitle" data-i18n="welcomeSubtitle">如黃鶯清韻般伴讀——經典直排雙頁書卷體驗，為現代 Windows 獨立打造</p>
               </div>
             </div>
 
@@ -255,19 +261,19 @@
               <div class="drop-icon">
                 <svg viewBox="0 0 24 24"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg>
               </div>
-              <p class="drop-title">將電子書檔案直接拖曳至此處開啟</p>
-              <p class="drop-sub">支援 <strong>TXT</strong>（UTF-8 / Big5 / GBK）、<strong>PDF</strong>、<strong>EPUB</strong>、<strong>MOBI</strong>、<strong>UPDB / PDB（好讀）</strong>、<strong>DOCX</strong>、<strong>HTML</strong>、<strong>Markdown</strong></p>
+              <p class="drop-title" data-i18n="dropTitle">將電子書檔案直接拖曳至此處開啟</p>
+              <p class="drop-sub" data-i18n="dropSub">支援 TXT（UTF-8 / Big5 / GBK）、PDF、EPUB、MOBI、UPDB / PDB、DOCX、HTML、Markdown</p>
               <div class="welcome-buttons">
-                <button id="btnWelcomeOpen" class="primary-btn">選擇電子書檔案</button>
-                <button id="btnWelcomeDemo" class="secondary-btn">開啟內建典雅試讀本</button>
-                <button id="btnWelcomeUrl" class="secondary-btn">從網址載入文章</button>
+                <button id="btnWelcomeOpen" class="primary-btn" data-i18n="btnWelcomeOpen">選擇電子書檔案</button>
+                <button id="btnWelcomeDemo" class="secondary-btn" data-i18n="btnWelcomeDemo">開啟內建典雅試讀本</button>
+                <button id="btnWelcomeUrl" class="secondary-btn" data-i18n="btnWelcomeUrl">從網址載入文章</button>
               </div>
             </div>
 
             <div id="recentSection" class="recent-section hidden">
               <div class="recent-header">
-                <h3>最近閱讀書架</h3>
-                <button id="btnClearRecent" class="link-btn">清除紀錄</button>
+                <h3 data-i18n="recentTitle">最近閱讀書架</h3>
+                <button id="btnClearRecent" class="link-btn" data-i18n="clearRecent">清除紀錄</button>
               </div>
               <div id="recentGrid" class="recent-grid"></div>
             </div>
@@ -276,26 +282,22 @@
 
         <!-- Physical Book Viewport -->
         <section id="bookViewport" class="book-viewport hidden">
-          <!-- Side floating subtle nav arrows -->
-          <button id="btnNavLeft" class="edge-nav left" title="左翻頁">
+          <button id="btnNavLeft" class="edge-nav left" title="Left">
             <svg viewBox="0 0 24 24"><polyline points="15 18 9 12 15 6"/></svg>
           </button>
-          <button id="btnNavRight" class="edge-nav right" title="右翻頁">
+          <button id="btnNavRight" class="edge-nav right" title="Right">
             <svg viewBox="0 0 24 24"><polyline points="9 18 15 12 9 6"/></svg>
           </button>
 
-          <!-- The Book Container -->
           <div id="bookFrame" class="book-frame">
             <div class="book-stack-edge left-edge"></div>
             <div class="book-stack-edge right-edge"></div>
 
-            <!-- Background & Spread Layer -->
             <div id="bookSurface" class="book-surface">
               <div id="bgLayer" class="bg-layer"></div>
               <div id="bgOpacityMask" class="bg-opacity-mask"></div>
               <div id="spineGradient" class="spine-gradient"></div>
 
-              <!-- Active Spread -->
               <div id="spreadContainer" class="spread-container">
                 <div id="slotLeft" class="page-slot">
                   <div class="page-border-frame">
@@ -311,7 +313,6 @@
                 </div>
               </div>
 
-              <!-- Animation Overlay Layer -->
               <div id="animOverlay" class="anim-overlay"></div>
             </div>
           </div>
@@ -320,8 +321,8 @@
         <!-- Drag & Drop Fullscreen Overlay -->
         <div id="dropOverlay" class="drop-overlay hidden">
           <div class="drop-overlay-box">
-            <div class="seal-stamp small">開卷</div>
-            <p>放開滑鼠即可開啟電子書</p>
+            <div class="seal-stamp small" data-i18n="brandStamp">鶯韻</div>
+            <p data-i18n="dropOverlay">放開滑鼠即可開啟電子書</p>
           </div>
         </div>
       </main>
@@ -330,7 +331,7 @@
     <!-- Bottom Status Bar -->
     <footer id="statusBar" class="status-bar">
       <div class="status-left">
-        <span id="statusChapter" class="status-chapter">準備就緒</span>
+        <span id="statusChapter" class="status-chapter" data-i18n="statusReady">準備就緒</span>
         <span id="statusMeta" class="status-badge hidden"></span>
         <span id="statusConvertBadge" class="status-badge accent hidden"></span>
         <span id="statusAutoFlip" class="status-badge live hidden"></span>
@@ -339,7 +340,7 @@
         <input id="pageSlider" type="range" min="0" max="0" value="0" class="page-slider" disabled />
       </div>
       <div class="status-right">
-        <span id="statusPageInfo" class="status-page">第 0 / 0 頁</span>
+        <span id="statusPageInfo" class="status-page">0 / 0</span>
         <span id="statusPercent" class="status-percent">0.0%</span>
       </div>
     </footer>
@@ -348,23 +349,23 @@
   <!-- Quick Background Picker Popover -->
   <div id="bgPopover" class="popover hidden">
     <div class="popover-header">
-      <h4>紙張與頁面背景</h4>
-      <button id="btnOpenBgFolder" class="link-btn" title="開啟 Background 資料夾以加入自己的背景圖片">開啟資料夾…</button>
+      <h4 data-i18n="bgTitle">紙張與頁面背景</h4>
+      <button id="btnOpenBgFolder" class="link-btn" data-i18n="openBgFolder">開啟資料夾…</button>
     </div>
     <div class="popover-section">
-      <div class="section-label">護眼純色主題</div>
+      <div class="section-label" data-i18n="colorPresetLabel">護眼純色主題</div>
       <div id="colorPresets" class="color-presets"></div>
     </div>
     <div class="popover-section">
       <div class="section-label-row">
-        <span>書卷材質背景（內建 20 款原創＋自訂）</span>
-        <button id="btnRefreshBg" class="link-btn">重新掃描</button>
+        <span data-i18n="textureLabel">書卷材質背景（內建 20 款原創＋自訂）</span>
+        <button id="btnRefreshBg" class="link-btn" data-i18n="refreshBg">重新掃描</button>
       </div>
       <div id="bgGrid" class="bg-grid"></div>
     </div>
     <div class="popover-footer">
-      <label class="inline-check"><input id="chkRandomBg" type="checkbox" /> 翻頁時隨機切換背景</label>
-      <label class="inline-check"><input id="chkSpineGradient" type="checkbox" /> 書本中縫漸層</label>
+      <label class="inline-check"><input id="chkRandomBg" type="checkbox" /> <span data-i18n="chkRandomBg">翻頁時隨機切換背景</span></label>
+      <label class="inline-check"><input id="chkSpineGradient" type="checkbox" /> <span data-i18n="chkSpineGradient">書本中縫漸層</span></label>
     </div>
   </div>
 
@@ -372,80 +373,80 @@
   <div id="settingsModal" class="modal-backdrop hidden">
     <div class="modal-dialog settings-dialog">
       <div class="modal-header">
-        <h3>閱讀與版面詳細設定</h3>
+        <h3 data-i18n="setTitle">閱讀與版面詳細設定</h3>
         <button class="modal-close" data-close="settingsModal">✕</button>
       </div>
       <div class="settings-body">
         <div class="settings-nav">
-          <button class="set-nav-btn active" data-tab="set-typography">文字與修飾</button>
-          <button class="set-nav-btn" data-tab="set-layout">版面與背景</button>
-          <button class="set-nav-btn" data-tab="set-animation">翻頁動畫與自動</button>
-          <button class="set-nav-btn" data-tab="set-reading">閱讀與轉碼</button>
-          <button class="set-nav-btn" data-tab="set-about">關於與開源</button>
+          <button class="set-nav-btn active" data-tab="set-typography" data-i18n="setTabTypo">文字與修飾</button>
+          <button class="set-nav-btn" data-tab="set-layout" data-i18n="setTabLayout">版面與背景</button>
+          <button class="set-nav-btn" data-tab="set-animation" data-i18n="setTabAnim">翻頁動畫與自動</button>
+          <button class="set-nav-btn" data-tab="set-reading" data-i18n="setTabReading">閱讀與轉碼</button>
+          <button class="set-nav-btn" data-tab="set-about" data-i18n="setTabAbout">關於與開源</button>
         </div>
 
         <div class="settings-panels">
           <!-- Tab 1: Typography -->
           <div id="set-typography" class="set-panel active">
             <div class="form-row">
-              <label>閱讀字型</label>
+              <label data-i18n="lblFontFamily">閱讀字型</label>
               <select id="optFontFamily" class="form-control"></select>
             </div>
             <div class="form-grid-2">
               <div class="form-row">
-                <label>字型大小 (<span id="valFontSize">22</span> px)</label>
+                <label><span data-i18n="lblFontSize">字型大小</span> (<span id="valFontSize">22</span> px)</label>
                 <input id="optFontSize" type="range" min="14" max="42" step="1" />
               </div>
               <div class="form-row">
-                <label>文字顏色</label>
+                <label data-i18n="lblTextColor">文字顏色</label>
                 <input id="optTextColor" type="color" class="color-input" />
               </div>
             </div>
             <div class="form-grid-2">
               <div class="form-row">
-                <label>字距 (<span id="valCharSpacing">1</span> px)</label>
+                <label><span data-i18n="lblCharSpacing">字距</span> (<span id="valCharSpacing">1</span> px)</label>
                 <input id="optCharSpacing" type="range" min="0" max="12" step="1" />
               </div>
               <div class="form-row">
-                <label>行距倍率 (<span id="valLineHeight">1.75</span>)</label>
+                <label><span data-i18n="lblLineHeight">行距倍率</span> (<span id="valLineHeight">1.75</span>)</label>
                 <input id="optLineHeight" type="range" min="1.25" max="2.6" step="0.05" />
               </div>
             </div>
             <div class="form-checks">
-              <label><input id="optBold" type="checkbox" /> 粗體字</label>
-              <label><input id="optItalic" type="checkbox" /> 斜體字</label>
-              <label><input id="optAntialias" type="checkbox" /> 平滑抗鋸齒修邊</label>
+              <label><input id="optBold" type="checkbox" /> <span data-i18n="lblBold">粗體字</span></label>
+              <label><input id="optItalic" type="checkbox" /> <span data-i18n="lblItalic">斜體字</span></label>
+              <label><input id="optAntialias" type="checkbox" /> <span data-i18n="lblAntialias">平滑抗鋸齒修邊</span></label>
             </div>
             <hr class="soft-hr" />
             <div class="form-grid-2">
               <div class="form-row">
-                <label>文字陰影方向</label>
+                <label data-i18n="lblShadowDir">文字陰影方向</label>
                 <select id="optShadowDir" class="form-control">
-                  <option value="none">無陰影</option>
-                  <option value="br">右下方陰影</option>
-                  <option value="bl">左下方陰影</option>
-                  <option value="tr">右上方陰影</option>
-                  <option value="tl">左上方陰影</option>
-                  <option value="glow">四周柔和襯底</option>
+                  <option value="none">None</option>
+                  <option value="br">↘ Bottom-Right</option>
+                  <option value="bl">↙ Bottom-Left</option>
+                  <option value="tr">↗ Top-Right</option>
+                  <option value="tl">↖ Top-Left</option>
+                  <option value="glow">✦ Soft Glow</option>
                 </select>
               </div>
               <div class="form-row">
-                <label>陰影顏色</label>
+                <label data-i18n="lblShadowColor">陰影顏色</label>
                 <input id="optShadowColor" type="color" class="color-input" />
               </div>
             </div>
             <div class="form-grid-2">
               <div class="form-row">
-                <label>文字邊框（描邊）</label>
+                <label data-i18n="lblStrokeWidth">文字邊框（描邊）</label>
                 <select id="optStrokeWidth" class="form-control">
-                  <option value="0">無邊框</option>
-                  <option value="0.5">細邊框 (0.5px)</option>
-                  <option value="1">標準邊框 (1px)</option>
-                  <option value="1.5">粗邊框 (1.5px)</option>
+                  <option value="0">0px</option>
+                  <option value="0.5">0.5px</option>
+                  <option value="1">1.0px</option>
+                  <option value="1.5">1.5px</option>
                 </select>
               </div>
               <div class="form-row">
-                <label>邊框顏色</label>
+                <label data-i18n="lblStrokeColor">邊框顏色</label>
                 <input id="optStrokeColor" type="color" class="color-input" />
               </div>
             </div>
@@ -455,107 +456,118 @@
           <div id="set-layout" class="set-panel">
             <div class="form-grid-2">
               <div class="form-row">
-                <label>頁面方向</label>
+                <label data-i18n="lblDirection">頁面排版方向</label>
                 <select id="optDirection" class="form-control">
-                  <option value="vertical">直式（由右至左，傳統中式）</option>
-                  <option value="horizontal">橫式（由左至右）</option>
+                  <option value="vertical" data-i18n="optDirVert">直式（由右至左，中／日文傳統書卷）</option>
+                  <option value="horizontal" data-i18n="optDirHoriz">橫式（由左至右 LTR，中／英／韓／日）</option>
+                  <option value="horizontal-rtl" data-i18n="optDirRtl">橫式（由右至左 RTL，波斯文／阿拉伯文）</option>
                 </select>
               </div>
               <div class="form-row">
-                <label>頁面模式</label>
+                <label data-i18n="lblSpreadMode">頁面模式</label>
                 <select id="optSpreadMode" class="form-control">
-                  <option value="double">雙頁展開（實體書效果）</option>
-                  <option value="single">單頁閱讀</option>
+                  <option value="double" data-i18n="optSpreadDouble">雙頁展開（實體書效果）</option>
+                  <option value="single" data-i18n="optSpreadSingle">單頁閱讀</option>
                 </select>
               </div>
             </div>
             <div class="form-grid-2">
               <div class="form-row">
-                <label>上下邊界 (<span id="valPadY">42</span> px)</label>
+                <label><span data-i18n="lblPadY">上下邊界</span> (<span id="valPadY">40</span> px)</label>
                 <input id="optPadY" type="range" min="16" max="90" step="2" />
               </div>
               <div class="form-row">
-                <label>左右邊界 (<span id="valPadX">44</span> px)</label>
+                <label><span data-i18n="lblPadX">左右邊界</span> (<span id="valPadX">44</span> px)</label>
                 <input id="optPadX" type="range" min="16" max="90" step="2" />
               </div>
             </div>
             <div class="form-grid-2">
               <div class="form-row">
-                <label>背景繪製方式</label>
+                <label data-i18n="lblBgMode">背景繪製方式</label>
                 <select id="optBgMode" class="form-control">
-                  <option value="tile">平鋪（原尺寸無縫拼接）</option>
-                  <option value="cover">等比縮放填滿</option>
-                  <option value="stretch">延展填滿整頁</option>
+                  <option value="tile">Tile (Seamless)</option>
+                  <option value="cover">Cover (Fit)</option>
+                  <option value="stretch">Stretch (100%)</option>
                 </select>
               </div>
               <div class="form-row">
-                <label>背景柔化淡出 (<span id="valBgSoften">15</span>%)</label>
+                <label><span data-i18n="lblBgSoften">背景柔化淡出</span> (<span id="valBgSoften">15</span>%)</label>
                 <input id="optBgSoften" type="range" min="0" max="85" step="5" />
               </div>
             </div>
             <div class="form-row">
-              <label>自訂純色背景</label>
+              <label data-i18n="lblSolidColor">自訂純色背景</label>
               <div class="inline-row">
                 <input id="optBgColor" type="color" class="color-input" />
-                <button id="btnUseSolidColor" class="secondary-btn small">套用此純色為頁面背景</button>
+                <button id="btnUseSolidColor" class="secondary-btn small" data-i18n="btnApplySolid">套用此純色為頁面背景</button>
               </div>
             </div>
             <div class="form-checks">
-              <label><input id="optSpineGradient" type="checkbox" /> 啟用書本中縫漸層陰影</label>
-              <label><input id="optPageBorder" type="checkbox" /> 繪製古典書頁內框線</label>
-              <label><input id="optShowPageNum" type="checkbox" /> 頁面下方顯示頁碼</label>
-              <label><input id="optRandomBg" type="checkbox" /> 翻頁時隨機變換背景圖</label>
+              <label><input id="optSpineGradient" type="checkbox" /> <span data-i18n="lblSpine">啟用書本中縫漸層陰影</span></label>
+              <label><input id="optPageBorder" type="checkbox" /> <span data-i18n="lblBorder">繪製古典書頁內框線</span></label>
+              <label><input id="optShowPageNum" type="checkbox" /> <span data-i18n="lblPageNum">頁面下方顯示頁碼</span></label>
+              <label><input id="optRandomBg" type="checkbox" /> <span data-i18n="lblRandomBg">翻頁時隨機變換背景圖</span></label>
             </div>
           </div>
 
           <!-- Tab 3: Animation & Auto Flip -->
           <div id="set-animation" class="set-panel">
             <div class="form-row">
-              <label>翻頁動畫效果（6 種精選動畫）</label>
+              <label data-i18n="lblFlipAnim">翻頁動畫效果（6 種精選動畫）</label>
               <select id="optFlipAnim" class="form-control">
-                <option value="bookflip">書本翻頁 (BookFlip 3D)</option>
-                <option value="alphablend">淡入淡出 (AlphaBlend)</option>
-                <option value="slideclear">滑動覆蓋 (SlideClear)</option>
-                <option value="barclear">百葉窗清除 (BarClear)</option>
-                <option value="lineclear">掃描線清除 (LineClear)</option>
-                <option value="stripsclear">條狀交錯清除 (StripsClear)</option>
-                <option value="none">關閉動畫（極速翻頁）</option>
+                <option value="bookflip">BookFlip 3D</option>
+                <option value="alphablend">AlphaBlend</option>
+                <option value="slideclear">SlideClear</option>
+                <option value="barclear">BarClear</option>
+                <option value="lineclear">LineClear</option>
+                <option value="stripsclear">StripsClear</option>
+                <option value="none">None</option>
               </select>
             </div>
             <div class="form-row">
-              <label>動畫持續時間 (<span id="valAnimSpeed">420</span> ms)</label>
+              <label><span data-i18n="lblAnimSpeed">動畫持續時間</span> (<span id="valAnimSpeed">420</span> ms)</label>
               <input id="optAnimSpeed" type="range" min="160" max="900" step="20" />
             </div>
             <hr class="soft-hr" />
             <div class="form-row">
-              <label>自動翻頁間隔秒數 (<span id="valAutoFlipSec">12</span> 秒／頁)</label>
+              <label><span data-i18n="lblAutoFlipSec">自動翻頁間隔秒數</span> (<span id="valAutoFlipSec">12</span> s)</label>
               <input id="optAutoFlipSec" type="range" min="3" max="120" step="1" />
             </div>
-            <p class="help-note">開啟自動翻頁後，可在閱讀時雙手放開自動閱讀；按下空白鍵或手動翻頁會重設計時。</p>
           </div>
 
           <!-- Tab 4: Reading & Conversion -->
           <div id="set-reading" class="set-panel">
+            <div class="form-row">
+              <label data-i18n="lblLanguage">介面語言 (Language)</label>
+              <select id="optLanguage" class="form-control">
+                <option value="zh-TW">繁體中文 (Traditional Chinese)</option>
+                <option value="zh-CN">简体中文 (Simplified Chinese)</option>
+                <option value="en">English</option>
+                <option value="ja">日本語 (Japanese)</option>
+                <option value="ko">한국어 (Korean)</option>
+                <option value="fa">فارسی (Persian / Farsi)</option>
+              </select>
+            </div>
+            <hr class="soft-hr" />
             <div class="form-checks vertical-checks">
-              <label><input id="optClickFlip" type="checkbox" /> 允許滑鼠點擊左右頁面區域翻頁</label>
-              <label><input id="optWheelFlip" type="checkbox" /> 允許滑鼠滾輪翻頁（向上前一頁／向下下一頁）</label>
-              <label><input id="optRememberPos" type="checkbox" /> 自動記憶每本書最後閱讀位置（精準至字元，換字型不跑位）</label>
-              <label><input id="optAutoReflow" type="checkbox" /> 開啟純文字檔時預設啟用「自動重新斷行」</label>
-              <label><input id="optAutoConvert" type="checkbox" /> 開檔時自動偵測簡體字並轉為台灣正體</label>
-              <label><input id="optTwPhrases" type="checkbox" /> 簡轉繁時套用台灣正體慣用語詞庫（OpenCC 開源詞庫，<span id="lblPhraseCount">0</span> 筆詞條）</label>
+              <label><input id="optClickFlip" type="checkbox" /> <span data-i18n="lblClickFlip">允許滑鼠點擊左右頁面區域翻頁</span></label>
+              <label><input id="optWheelFlip" type="checkbox" /> <span data-i18n="lblWheelFlip">允許滑鼠滾輪翻頁</span></label>
+              <label><input id="optRememberPos" type="checkbox" /> <span data-i18n="lblRememberPos">自動記憶每本書最後閱讀位置</span></label>
+              <label><input id="optAutoReflow" type="checkbox" /> <span data-i18n="lblAutoReflow">開啟純文字檔時預設啟用「自動重新斷行」</span></label>
+              <label><input id="optAutoConvert" type="checkbox" /> <span data-i18n="lblAutoConvert">開檔時自動偵測簡體字並轉為台灣正體</span></label>
+              <label><input id="optTwPhrases" type="checkbox" /> <span data-i18n="lblTwPhrases">簡轉繁時套用台灣正體慣用語詞庫（OpenCC）</span> (<span id="lblPhraseCount">0</span>)</label>
             </div>
             <hr class="soft-hr" />
             <div class="shortcut-summary">
-              <div class="section-label">常用快捷鍵</div>
               <div class="shortcut-grid">
-                <span><kbd>PageDown</kbd> / <kbd>Space</kbd> 下一頁</span>
-                <span><kbd>PageUp</kbd> 上一頁</span>
-                <span><kbd>Home</kbd> / <kbd>End</kbd> 首頁／末頁</span>
-                <span><kbd>Alt+Enter</kbd> / <kbd>F11</kbd> 全螢幕</span>
-                <span><kbd>Ctrl+O</kbd> 開啟檔案</span>
-                <span><kbd>Ctrl+G</kbd> 跳至頁次</span>
-                <span><kbd>Ctrl+F</kbd> 全文搜尋</span>
-                <span><kbd>Ctrl+←/→</kbd> 上／下個檔案</span>
+                <span><kbd>PageDown</kbd> / <kbd>Space</kbd> Next</span>
+                <span><kbd>PageUp</kbd> Prev</span>
+                <span><kbd>Home</kbd> / <kbd>End</kbd> First / Last</span>
+                <span><kbd>Alt+Enter</kbd> / <kbd>F11</kbd> Fullscreen</span>
+                <span><kbd>Ctrl+O</kbd> Open</span>
+                <span><kbd>Ctrl+G</kbd> Jump Page</span>
+                <span><kbd>Ctrl+F</kbd> Search</span>
+                <span><kbd>Ctrl+←/→</kbd> Prev / Next File</span>
               </div>
             </div>
           </div>
@@ -563,34 +575,33 @@
           <!-- Tab 5: About & Open Source -->
           <div id="set-about" class="set-panel">
             <div class="about-hero">
-              <div class="seal-stamp small">鶯韻</div>
+              <div class="seal-stamp small" data-i18n="brandStamp">鶯韻</div>
               <div>
-                <div class="about-title">鶯韻・中文電子書閱覽器（YingYun v3.1）</div>
-                <div class="about-ver">Windows 10 / 11 原生桌面版 · 完全開源免費（MIT License）</div>
+                <div class="about-title" data-i18n="appTitle">鶯韻・中文電子書閱覽器</div>
+                <div class="about-ver" data-i18n="aboutSubtitle">YingYun Reader · 開源現代版 v3.2</div>
               </div>
             </div>
             <div class="about-card">
-              <h5>參考與致敬說明</h5>
-              <p>本軟體參考並致敬 2004 年 <strong>林大右（RookieStudio）</strong> 先生所創作的經典免費軟體《中文電子書閱覽器》。當年原版以直排雙頁、紙張質感背景、書本中縫陰影與翻頁動畫陪伴無數中文讀者，並於 2.0 版改為免費自由散播。</p>
-              <p>因原版受限於 Windows XP 時代環境，本現代版秉持同樣「免費分享給愛書人」的初心，<strong>由零以現代技術完全獨立重寫</strong>，並加入 UTF-8 / Big5 / GBK 自動偵測與 EPUB / DOCX / HTML / Markdown 支援。</p>
+              <h5 data-i18n="aboutOriginTitle">緣起與致敬</h5>
+              <p data-i18n="aboutOriginText">本軟體參考並致敬 2004 年由 林大右（RookieStudio） 開發的經典免費軟體《中文電子書閱覽器》之閱讀理念。為延續免費分享給愛書人的精神，本版以 .NET 8 + WebView2 從零完全獨立重寫。</p>
               <div id="legacyHelpModalWrap" class="hidden" style="margin-top:4px">
-                <button id="btnOpenLegacyHelpModal" class="secondary-btn small">回味 2004 原版圖文說明書 (Help.htm)</button>
+                <button id="btnOpenLegacyHelpModal" class="secondary-btn small" data-i18n="btnLegacyHelp">回味 2004 原版圖文說明書 (Help.htm)</button>
               </div>
             </div>
             <div class="about-card">
-              <h5>完全開源與第三方授權</h5>
+              <h5 data-i18n="aboutOpenTitle">開源與清淨聲明</h5>
               <ul>
-                <li><strong>本專案程式碼與 20 款原創紙紋背景</strong>：MIT License，歡迎免費使用、修改與自由分享給任何人。</li>
-                <li><strong>繁簡與台灣正體詞庫</strong>：採用開源 <strong>OpenCC</strong>（Apache License 2.0，由 BYVoid 維護），共載入 <span id="lblAboutPhraseCount">39,801</span> 筆詞條。</li>
-                <li><strong>獨立清淨聲明</strong>：本軟體不含原版軟體任何程式碼、圖檔或詞庫，完整授權見程式目錄下 <code>LICENSE.txt</code> 與 <code>THIRD_PARTY_LICENSES.txt</code>。</li>
+                <li><strong>MIT License</strong> — 100% original code &amp; 20 procedural paper textures.</li>
+                <li><strong>OpenCC</strong> (Apache-2.0, <span id="lblAboutPhraseCount">39,801</span> entries) &amp; <strong>PdfPig</strong> (Apache-2.0).</li>
+                <li><strong>i18n</strong> — 繁體中文 / 简体中文 / English / 日本語 / 한국어 / فارسی (RTL).</li>
               </ul>
             </div>
           </div>
         </div>
       </div>
       <div class="modal-footer">
-        <button id="btnResetDefaults" class="secondary-btn">恢復預設值</button>
-        <button class="primary-btn" data-close="settingsModal">完成</button>
+        <button id="btnResetDefaults" class="secondary-btn" data-i18n="btnReset">恢復預設值</button>
+        <button class="primary-btn" data-close="settingsModal" data-i18n="btnDone">完成</button>
       </div>
     </div>
   </div>
@@ -599,17 +610,17 @@
   <div id="urlModal" class="modal-backdrop hidden">
     <div class="modal-dialog small-dialog">
       <div class="modal-header">
-        <h3>開啟網際網路文章</h3>
+        <h3 data-i18n="urlTitle">開啟網際網路文章</h3>
         <button class="modal-close" data-close="urlModal">✕</button>
       </div>
       <div class="modal-body">
-        <label class="field-label">請輸入網頁網址 (HTTP / HTTPS)：</label>
+        <label class="field-label" data-i18n="urlLabel">請輸入網頁網址 (HTTP / HTTPS)：</label>
         <input id="inpUrl" type="text" class="form-control" placeholder="https://example.com/article.html" />
-        <p class="help-note">程式會自動萃取網頁標題與內文段落，讓您以熟悉的直排書本介面舒服閱讀。</p>
+        <p class="help-note" data-i18n="urlHint">程式會自動萃取網頁標題與內文段落，以舒適書卷排版呈現。</p>
       </div>
       <div class="modal-footer">
-        <button class="secondary-btn" data-close="urlModal">取消</button>
-        <button id="btnConfirmUrl" class="primary-btn">下載並閱讀</button>
+        <button class="secondary-btn" data-close="urlModal" data-i18n="btnCancel">取消</button>
+        <button id="btnConfirmUrl" class="primary-btn" data-i18n="btnConfirmUrl">下載並閱讀</button>
       </div>
     </div>
   </div>
@@ -618,43 +629,44 @@
   <div id="jumpModal" class="modal-backdrop hidden">
     <div class="modal-dialog small-dialog">
       <div class="modal-header">
-        <h3>前往指定頁次</h3>
+        <h3 data-i18n="jumpTitle">前往指定頁次</h3>
         <button class="modal-close" data-close="jumpModal">✕</button>
       </div>
       <div class="modal-body">
-        <label class="field-label">輸入頁碼（1 ～ <span id="lblJumpMax">1</span>）：</label>
+        <label class="field-label"><span data-i18n="jumpLabel">輸入頁碼：</span> (1 ～ <span id="lblJumpMax">1</span>)</label>
         <input id="inpJumpPage" type="number" min="1" class="form-control" />
       </div>
       <div class="modal-footer">
-        <button class="secondary-btn" data-close="jumpModal">取消</button>
-        <button id="btnConfirmJump" class="primary-btn">跳轉</button>
+        <button class="secondary-btn" data-close="jumpModal" data-i18n="btnCancel">取消</button>
+        <button id="btnConfirmJump" class="primary-btn" data-i18n="btnConfirmJump">跳轉</button>
       </div>
     </div>
   </div>
 
   <!-- Context Menu (Right Click on Book) -->
   <div id="contextMenu" class="context-menu hidden">
-    <button data-ctx="copy">複製選取文字</button>
+    <button data-ctx="copy" data-i18n="ctxCopy">複製選取文字</button>
     <div class="ctx-sep"></div>
-    <button data-ctx="openFile">開啟檔案… (Ctrl+O)</button>
-    <button data-ctx="toggleDirection">切換直排／橫排</button>
-    <button data-ctx="toggleSpread">切換雙頁／單頁</button>
-    <button data-ctx="quickBg">更換紙張背景…</button>
+    <button data-ctx="openFile" data-i18n="ctxOpenFile">開啟檔案… (Ctrl+O)</button>
+    <button data-ctx="toggleDirection" data-i18n="ctxToggleDir">切換排版方向（直／橫／RTL）</button>
+    <button data-ctx="toggleSpread" data-i18n="ctxToggleSpread">切換雙頁／單頁</button>
+    <button data-ctx="quickBg" data-i18n="ctxQuickBg">更換紙張背景…</button>
     <div class="ctx-sep"></div>
-    <button data-ctx="convertTw">簡體轉台灣正體</button>
-    <button data-ctx="convertNone">還原原文</button>
-    <button data-ctx="addBookmark">加入目前頁書籤</button>
-    <button data-ctx="jumpPage">跳至指定頁次…</button>
+    <button data-ctx="convertTw" data-i18n="ctxConvTw">簡體轉台灣正體</button>
+    <button data-ctx="convertNone" data-i18n="ctxConvNone">還原原文</button>
+    <button data-ctx="addBookmark" data-i18n="ctxAddBm">加入目前頁書籤</button>
+    <button data-ctx="jumpPage" data-i18n="ctxJump">跳至指定頁次…</button>
     <div class="ctx-sep"></div>
-    <button data-ctx="toggleAutoFlip">切換自動翻頁</button>
-    <button data-ctx="toggleFullscreen">切換全螢幕 (Alt+Enter)</button>
-    <button data-ctx="openSettings">詳細設定…</button>
-    <button data-ctx="openAbout">關於與開源說明…</button>
+    <button data-ctx="toggleAutoFlip" data-i18n="ctxAutoFlip">切換自動翻頁</button>
+    <button data-ctx="toggleFullscreen" data-i18n="ctxFullscreen">切換全螢幕 (Alt+Enter)</button>
+    <button data-ctx="openSettings" data-i18n="ctxSettings">詳細設定…</button>
+    <button data-ctx="openAbout" data-i18n="ctxAbout">關於與開源說明…</button>
   </div>
 
   <!-- Toast Notification -->
   <div id="toast" class="toast hidden"></div>
 
+  <script src="i18n.js"></script>
   <script src="paginator.js"></script>
   <script src="animations.js"></script>
   <script src="app.js"></script>

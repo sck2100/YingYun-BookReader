@@ -44,15 +44,18 @@
 
   // ==================== DEFAULT SETTINGS & PRESETS ====================
   const COLOR_PRESETS = [
-    { id: 'xuan', name: '宣紙米白', bg: '#F7F2E7', text: '#2B241D', dark: false },
-    { id: 'parchment', name: '古籍羊皮', bg: '#EFE4CC', text: '#34281D', dark: false },
-    { id: 'sage', name: '護眼豆沙', bg: '#E3EDCD', text: '#243022', dark: false },
-    { id: 'bamboo', name: '淡青竹簡', bg: '#E4EFEF', text: '#1F2F33', dark: false },
-    { id: 'inknight', name: '夜間墨韻', bg: '#1F2125', text: '#D6D0C4', dark: true },
-    { id: 'oled', name: '深夜純黑', bg: '#121316', text: '#C5BEB2', dark: true }
+    { id: 'xuan', nameKey: 'presetXuan', bg: '#F7F2E7', text: '#2B241D', dark: false },
+    { id: 'parchment', nameKey: 'presetParchment', bg: '#EFE4CC', text: '#34281D', dark: false },
+    { id: 'sage', nameKey: 'presetSage', bg: '#E3EDCD', text: '#243022', dark: false },
+    { id: 'bamboo', nameKey: 'presetBamboo', bg: '#E4EFEF', text: '#1F2F33', dark: false },
+    { id: 'inknight', nameKey: 'presetInknight', bg: '#1F2125', text: '#D6D0C4', dark: true },
+    { id: 'oled', nameKey: 'presetOled', bg: '#121316', text: '#C5BEB2', dark: true }
   ];
 
+  const t = (key, vars) => (window.I18N ? window.I18N.t(key, vars) : key);
+
   const DEFAULT_SETTINGS = {
+    language: 'zh-TW',
     fontFamily: 'DFKai-SB',
     fontSize: 22,
     textColor: '#2B241D',
@@ -162,6 +165,7 @@
     btnAutoFlip: $('btnAutoFlip'),
     lblAutoFlip: $('lblAutoFlip'),
     btnToggleSidebar: $('btnToggleSidebar'),
+    selQuickLang: $('selQuickLang'),
 
     chapterCountLabel: $('chapterCountLabel'),
     chapterList: $('chapterList'),
@@ -286,6 +290,7 @@
           $('btnOpenLegacyHelpSide')?.classList.remove('hidden');
           $('legacyHelpModalWrap')?.classList.remove('hidden');
         }
+        await applyLanguage(settings.language || 'zh-TW', false);
         populateFontSelectors();
         populateDriveSelector(data.drives || []);
         populateBackgroundPopover();
@@ -313,11 +318,36 @@
         { family: 'Noto Serif TC', displayName: '思源宋體 (Noto Serif TC)', isPreferred: true }
       ];
       settings.bgType = 'color';
+      await applyLanguage(settings.language || 'zh-TW', false);
       populateFontSelectors();
       populateBackgroundPopover();
       applyAllVisualSettings();
       renderRecentBooks();
     }
+  }
+
+  async function applyLanguage(langCode, persist = true) {
+    settings.language = langCode || 'zh-TW';
+    if (window.I18N) {
+      await window.I18N.setLanguage(settings.language);
+    }
+    if (els.selQuickLang) els.selQuickLang.value = settings.language;
+    const optLang = $('optLanguage');
+    if (optLang) optLang.value = settings.language;
+
+    // Update dynamic UI text that depends on current state
+    populateBackgroundPopover();
+    applyAllVisualSettings();
+    renderChapters();
+    renderBookmarks();
+    updateStatusBar();
+
+    const tab = getActiveTab();
+    const appTitle = t('appTitle');
+    if (hasWebView) {
+      hostCall('setWindowTitle', { title: tab ? `${tab.book.title} — ${appTitle}` : appTitle }).catch(() => {});
+    }
+    if (persist) persistSettings();
   }
 
   function populateFontSelectors() {
@@ -357,7 +387,7 @@
       if (settings.bgType === 'color' && settings.bgColor.toLowerCase() === p.bg.toLowerCase()) {
         btn.classList.add('active');
       }
-      btn.innerHTML = `<span class="color-swatch" style="background:${p.bg}"></span><span>${p.name}</span>`;
+      btn.innerHTML = `<span class="color-swatch" style="background:${p.bg}"></span><span>${escapeHtml(t(p.nameKey))}</span>`;
       btn.addEventListener('click', () => {
         settings.bgType = 'color';
         settings.bgColor = p.bg;
@@ -430,12 +460,16 @@
 
     // Toolbar indicators
     const isVert = settings.direction === 'vertical';
-    els.lblDirection.textContent = isVert ? '直排' : '橫排';
-    els.btnDirection.classList.toggle('active-accent', isVert);
+    const isRtl = settings.direction === 'horizontal-rtl';
+    els.lblDirection.textContent = isVert
+      ? t('tbDirVertical')
+      : (isRtl ? t('tbDirRtl') : t('tbDirHorizontal'));
+    els.btnDirection.classList.toggle('active-accent', isVert || isRtl);
 
     const isDouble = settings.spreadMode === 'double';
-    els.lblSpreadMode.textContent = isDouble ? '雙頁' : '單頁';
+    els.lblSpreadMode.textContent = isDouble ? t('tbSpreadDouble') : t('tbSpreadSingle');
     els.bookFrame.classList.toggle('single-mode', !isDouble);
+    els.lblAutoFlip.textContent = autoFlipTimer ? t('tbStopAutoFlip') : t('tbAutoFlip');
 
     els.selQuickFont.value = settings.fontFamily;
     els.lblFontSize.textContent = String(settings.fontSize);
@@ -542,6 +576,8 @@
     $('optAutoReflow').checked = settings.autoReflow;
     $('optAutoConvert').checked = settings.autoConvert;
     $('optTwPhrases').checked = settings.useTwPhrases;
+    if ($('optLanguage')) $('optLanguage').value = settings.language || 'zh-TW';
+    if (els.selQuickLang) els.selQuickLang.value = settings.language || 'zh-TW';
   }
 
   // ==================== BOOK LOADING & TABS ====================
@@ -851,6 +887,7 @@
       else if (bType === 'code') cls += ' is-code';
       else if (bType === 'list') cls += ' is-list';
       else if (bType === 'table') cls += line.isTableHeader ? ' is-table is-table-header' : ' is-table';
+      if (line.isRtlLine) cls += ' is-rtl-line';
 
       if (hlBlock !== undefined && hlBlock !== null && !line.isBlank && !line.isDivider && line.blockIndex === hlBlock) {
         if (line.isHeading || hlLineCount === 0) {
@@ -938,6 +975,7 @@
     const pages = tab.layout.pages;
     const isDouble = settings.spreadMode === 'double';
     const isVert = settings.direction === 'vertical';
+    const isRtlBook = isVert || settings.direction === 'horizontal-rtl';
 
     let oldSnap = null;
     if (animate && settings.flipAnim !== 'none') {
@@ -960,13 +998,13 @@
     if (!isDouble) {
       renderSinglePageInto(els.pageContentLeft, els.pageFooterLeft, p0, tab);
       renderSinglePageInto(els.pageContentRight, els.pageFooterRight, null, tab);
-    } else if (isVert) {
-      // Authentic Traditional Chinese Vertical Book:
+    } else if (isRtlBook) {
+      // Right-to-Left Book (Vertical Chinese/Japanese OR Horizontal Persian/Arabic):
       // RIGHT page = earlier page (p0), LEFT page = next page (p1)
       renderSinglePageInto(els.pageContentRight, els.pageFooterRight, p0, tab);
       renderSinglePageInto(els.pageContentLeft, els.pageFooterLeft, p1, tab);
     } else {
-      // Horizontal Book:
+      // Left-to-Right Book (Horizontal English/Korean/Chinese):
       // LEFT page = earlier page (p0), RIGHT page = next page (p1)
       renderSinglePageInto(els.pageContentLeft, els.pageFooterLeft, p0, tab);
       renderSinglePageInto(els.pageContentRight, els.pageFooterRight, p1, tab);
@@ -982,6 +1020,7 @@
         duration: settings.animSpeed,
         forward,
         isVertical: isVert,
+        isRtlBook,
         isDouble
       });
     }
@@ -1088,12 +1127,12 @@
   // In Vertical RTL mode, LEFT advances to NEXT page, RIGHT returns to PREV page!
   // In Horizontal LTR mode, LEFT returns to PREV page, RIGHT advances to NEXT page!
   function navigateVisualSide(side) {
-    const isVert = settings.direction === 'vertical';
+    const isRtlBook = settings.direction === 'vertical' || settings.direction === 'horizontal-rtl';
     if (side === 'left') {
-      if (isVert) nextPage();
+      if (isRtlBook) nextPage();
       else prevPage();
     } else {
-      if (isVert) prevPage();
+      if (isRtlBook) prevPage();
       else nextPage();
     }
   }
@@ -1120,13 +1159,13 @@
   function updateStatusBar() {
     const tab = getActiveTab();
     if (!tab || !tab.layout) {
-      els.statusChapter.textContent = '準備就緒';
+      els.statusChapter.textContent = t('statusReady');
       els.statusMeta.classList.add('hidden');
       els.statusConvertBadge.classList.add('hidden');
       els.pageSlider.disabled = true;
       els.pageSlider.max = 0;
       els.pageSlider.value = 0;
-      els.statusPageInfo.textContent = '第 0 / 0 頁';
+      els.statusPageInfo.textContent = t('statusPageSingle', { p1: 0, total: 0 });
       els.statusPercent.textContent = '0.0%';
       return;
     }
@@ -1136,8 +1175,8 @@
     const p1 = tab.pageIndex + 1;
     const p2 = Math.min(totalPages, p1 + 1);
     els.statusPageInfo.textContent = (isDouble && p2 > p1)
-      ? `第 ${p1}–${p2} / ${totalPages} 頁`
-      : `第 ${p1} / ${totalPages} 頁`;
+      ? t('statusPageDouble', { p1, p2, total: totalPages })
+      : t('statusPageSingle', { p1, total: totalPages });
 
     const pct = totalPages <= 1 ? 100 : ((Math.min(totalPages, isDouble ? p2 : p1) / totalPages) * 100);
     els.statusPercent.textContent = `${pct.toFixed(1)}%`;
@@ -1153,7 +1192,7 @@
     els.statusMeta.textContent = `${tab.book.format.toUpperCase()} · ${tab.book.detectedEncoding}`;
     els.statusMeta.classList.remove('hidden');
 
-    const convLabels = { s2tw: '台灣正體', s2t: '標準繁體', t2s: '簡體' };
+    const convLabels = { s2tw: t('badgeS2tw'), s2t: t('badgeS2t'), t2s: t('badgeT2s') };
     if (tab.convertMode && tab.convertMode !== 'none') {
       els.statusConvertBadge.textContent = convLabels[tab.convertMode] || tab.convertMode;
       els.statusConvertBadge.classList.remove('hidden');
@@ -1672,13 +1711,26 @@
       renderRecentBooks();
     });
 
-    // Direction & Spread toggles
+    // Direction & Spread toggles (cycles Vertical -> Horizontal LTR -> Horizontal RTL)
     els.btnDirection.addEventListener('click', () => {
-      settings.direction = settings.direction === 'vertical' ? 'horizontal' : 'vertical';
+      const order = ['vertical', 'horizontal', 'horizontal-rtl'];
+      const next = order[(order.indexOf(settings.direction) + 1) % order.length];
+      settings.direction = next;
       applyAllVisualSettings();
       persistSettings();
       repaginateActiveTab();
-      showToast(settings.direction === 'vertical' ? '已切換為直排（由右至左）' : '已切換為橫排（由左至右）');
+      const msgKey = next === 'vertical'
+        ? 'toastDirVertical'
+        : (next === 'horizontal-rtl' ? 'toastDirRtl' : 'toastDirHorizontal');
+      showToast(t(msgKey));
+    });
+
+    // Quick Language Switcher in Top Bar & Settings Modal
+    els.selQuickLang?.addEventListener('change', () => {
+      applyLanguage(els.selQuickLang.value, true);
+    });
+    $('optLanguage')?.addEventListener('change', () => {
+      applyLanguage($('optLanguage').value, true);
     });
 
     els.btnSpreadMode.addEventListener('click', () => {
