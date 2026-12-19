@@ -18,11 +18,15 @@
    - 來源：https://developer.microsoft.com/microsoft-edge/webview2/
    - 授權：Microsoft WebView2 SDK License (允許隨應用程式免費再散布)
 
-4. 內建試讀本古典文選
+4. PdfPig (UglyToad.PdfPig)
+   - 來源：https://github.com/UglyToad/PdfPig
+   - 授權：Apache License 2.0 (用於 PDF 電子書文字與書籤目錄擷取)
+
+5. 內建試讀本古典文選
    - 《蘭亭集序》（王羲之）、《陋室銘》（劉禹錫）、《岳陽樓記》（范仲淹）
    - 授權：公有領域 (Public Domain)
 
-5. 2004 原版說明文件典藏（Legacy_2004原版說明典藏/）
+6. 2004 原版說明文件典藏（Legacy_2004原版說明典藏/）
    - 來源：2004 年《中文電子書閱覽器 v2.0》（作者：林大右 / RookieStudio）
    - 說明：依原版 donation.htm 免費自由散播條款完整保留原版說明手冊供懷舊參照，
      與現代開源版程式碼獨立區隔，且不含舊版執行檔；原文件著作權仍歸原作者所有。

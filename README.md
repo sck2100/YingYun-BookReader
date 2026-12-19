@@ -17,7 +17,7 @@
   - 內建宣紙米白、古籍泛黃、再生纖維紙、手工棉紙、雅致直格／櫻粉／天青信紙、護眼竹葉紙、亞麻帆布、古風竹簡、橡木／胡桃木紋、白玉／翡翠大理石等 20 款演算法原創無縫材質，外加 6 款護眼／夜間深色主題。
   - 支援平鋪、等比填滿、延展、背景柔化淡出與翻頁隨機切換；只要將喜愛的圖片放入 `Background/` 資料夾即可使用。
 - **現代多格式與智慧編碼**
-  - 支援 **`.txt`、`.updb` / `.pdb`（好讀電子書與 PalmDOC）、`.epub`（含章節目錄與插圖）、`.docx`、`.html` / `.htm`、`.md`**，以及直接輸入網址抓取網頁文章閱讀。
+  - 支援 **`.txt`、`.pdf`（文字型 PDF 含書籤目錄與康熙部首碼修正）、`.updb` / `.pdb`（好讀電子書與 PalmDOC）、`.epub`（含章節目錄與插圖）、`.docx`、`.html` / `.htm`、`.md`**，以及直接輸入網址抓取網頁文章閱讀。
   - 自動偵測 **UTF-8 / UTF-16 / Big5 / GBK (GB18030)**，也可隨時手動切換編碼重載。
   - 整合 **OpenCC（Apache-2.0）** 繁簡與台灣正體慣用語詞庫（超過 39,000 筆詞條），開檔自動偵測簡體並精準轉換。
 - **豐富閱讀輔助**
@@ -30,8 +30,8 @@
 ## 快速開始（使用者）
 
 1. 前往本倉庫的 **Releases** 頁面下載：
-   - **推薦（免安裝單檔版）**：`YingYun-BookReader-v3.0.3-Portable.exe`（內建 .NET 8，雙擊直接看書）
-   - **輕量資料夾版**：`YingYun-BookReader-v3.0.3-Lite.zip`（解壓後雙擊 `鶯韻中文電子書閱覽器.exe`，需系統裝有 .NET 8 Desktop Runtime）
+   - **推薦（免安裝單檔版）**：`YingYun-BookReader-v3.0.4-Portable.exe`（內建 .NET 8，雙擊直接看書）
+   - **輕量資料夾版**：`YingYun-BookReader-v3.0.4-Lite.zip`（解壓後雙擊 `鶯韻中文電子書閱覽器.exe`，需系統裝有 .NET 8 Desktop Runtime）
 2. 開啟後歡迎頁附有內建古典文選試讀本，或直接把 `.txt` / `.epub` / `.docx` 拖進視窗即可閱讀。
 3. **系統需求**：Windows 10 / 11（64 位元）、.NET 8 Desktop Runtime 與 Microsoft Edge WebView2 Runtime（Windows 11 與多數新版 Windows 10 已內建 WebView2）。
 
