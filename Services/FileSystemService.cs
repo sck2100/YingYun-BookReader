@@ -46,7 +46,7 @@ public class FileSystemService
     public string LegacyHelpPath { get; }
     public string DataDir { get; }
 
-    private const string BundleVersion = "3.0.4-yingyun";
+    private const string BundleVersion = "3.0.5-yingyun";
 
     public FileSystemService()
     {

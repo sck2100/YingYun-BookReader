@@ -831,10 +831,21 @@
     const pitch = tab.layout.linePitch;
     const headSize = Math.round(settings.fontSize * 1.12);
     const q = tab.searchQuery ? tab.searchQuery.trim() : '';
+    const hlBlock = tab.highlightBlockIndex;
+    let hlLineCount = 0;
 
     for (const line of pageObj.lines) {
       const div = document.createElement('div');
-      div.className = (isVert ? 'v-col' : 'h-line') + (line.isHeading ? ' is-heading' : '');
+      let cls = (isVert ? 'v-col' : 'h-line') + (line.isHeading ? ' is-heading' : '');
+      if (hlBlock !== undefined && hlBlock !== null && !line.isBlank && line.blockIndex === hlBlock) {
+        // Highlight all lines of a heading, or the opening line of a target paragraph
+        if (line.isHeading || hlLineCount === 0) {
+          cls += ' chapter-jump-hl';
+          hlLineCount++;
+        }
+      }
+      div.className = cls;
+      div.dataset.blockIndex = String(line.blockIndex);
       if (isVert) {
         div.style.width = `${pitch}px`;
       } else {
@@ -941,6 +952,8 @@
       return false;
     }
     if (settings.spreadMode === 'double') nextIdx -= (nextIdx % 2);
+    tab.selectedChapterIdx = null;
+    tab.highlightBlockIndex = null;
     tab.pageIndex = nextIdx;
     renderSpread(true, true);
     resetAutoFlipTick();
@@ -957,10 +970,41 @@
     }
     let prevIdx = Math.max(0, tab.pageIndex - step);
     if (settings.spreadMode === 'double') prevIdx -= (prevIdx % 2);
+    tab.selectedChapterIdx = null;
+    tab.highlightBlockIndex = null;
     tab.pageIndex = prevIdx;
     renderSpread(true, false);
     resetAutoFlipTick();
     return true;
+  }
+
+  let chapterHlTimer = null;
+
+  function jumpToChapter(chapterIdx, ch, pageIdx) {
+    const tab = getActiveTab();
+    if (!tab || !tab.layout) return;
+
+    tab.selectedChapterIdx = chapterIdx;
+    tab.highlightBlockIndex = ch.blockIndex;
+    clearTimeout(chapterHlTimer);
+    chapterHlTimer = setTimeout(() => {
+      if (tab.highlightBlockIndex === ch.blockIndex) {
+        tab.highlightBlockIndex = null;
+      }
+    }, 3000);
+
+    let clamped = Math.max(0, Math.min(tab.layout.pages.length - 1, pageIdx));
+    if (settings.spreadMode === 'double') clamped -= (clamped % 2);
+
+    if (clamped === tab.pageIndex) {
+      // Already on the same page/spread: re-render cleanly to trigger the target line highlight pulse!
+      renderSpread(false);
+    } else {
+      const forward = clamped > tab.pageIndex;
+      tab.pageIndex = clamped;
+      renderSpread(true, forward);
+    }
+    resetAutoFlipTick();
   }
 
   function goToPage(pageIdx, animate = true) {
@@ -970,6 +1014,8 @@
     if (settings.spreadMode === 'double') clamped -= (clamped % 2);
     if (clamped === tab.pageIndex) return;
     const forward = clamped > tab.pageIndex;
+    tab.selectedChapterIdx = null;
+    tab.highlightBlockIndex = null;
     tab.pageIndex = clamped;
     renderSpread(animate, forward);
     resetAutoFlipTick();
@@ -1062,6 +1108,9 @@
 
   function findCurrentChapterTitle(tab) {
     if (!tab || !tab.layout || !tab.book.chapters.length) return '';
+    if (tab.selectedChapterIdx !== undefined && tab.selectedChapterIdx !== null && tab.book.chapters[tab.selectedChapterIdx]) {
+      return tab.book.chapters[tab.selectedChapterIdx].title;
+    }
     const curPage = tab.pageIndex;
     let active = '';
     for (const ch of tab.book.chapters) {
@@ -1100,7 +1149,7 @@
         <span class="item-title" title="${escapeHtml(ch.title)}">${escapeHtml(ch.title)}</span>
         <span class="item-sub">P.${pageIdx + 1}</span>
       `;
-      item.addEventListener('click', () => goToPage(pageIdx, true));
+      item.addEventListener('click', () => jumpToChapter(idx, ch, pageIdx));
       frag.appendChild(item);
     });
     els.chapterList.appendChild(frag);
@@ -1112,6 +1161,13 @@
     if (!tab || !tab.layout) return;
     const items = els.chapterList.querySelectorAll('.panel-item');
     let activeEl = null;
+    if (tab.selectedChapterIdx !== undefined && tab.selectedChapterIdx !== null) {
+      for (const el of items) {
+        const isSel = Number(el.dataset.chIdx) === tab.selectedChapterIdx;
+        el.classList.toggle('active', isSel);
+      }
+      return;
+    }
     for (const el of items) {
       el.classList.remove('active');
       const p = Number(el.dataset.pageIdx);

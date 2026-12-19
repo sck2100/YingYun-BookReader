@@ -1249,6 +1249,46 @@ body.chrome-dark .book-surface.show-page-border .page-border-frame {
   box-shadow: 0 0 0 1px rgba(185, 58, 30, 0.35);
 }
 
+/* Chapter TOC Jump Target Highlight (both Vertical & Horizontal) */
+@keyframes chapterJumpPulse {
+  0% {
+    background-color: rgba(196, 82, 42, 0.36);
+    box-shadow: 0 0 0 2px rgba(154, 59, 43, 0.42);
+  }
+  55% {
+    background-color: rgba(196, 82, 42, 0.24);
+    box-shadow: 0 0 0 1px rgba(154, 59, 43, 0.28);
+  }
+  100% {
+    background-color: rgba(196, 82, 42, 0);
+    box-shadow: 0 0 0 0 rgba(154, 59, 43, 0);
+  }
+}
+
+.chapter-jump-hl {
+  border-radius: 4px;
+  animation: chapterJumpPulse 2.8s ease-out forwards;
+}
+
+body.chrome-dark .chapter-jump-hl {
+  animation-name: chapterJumpPulseDark;
+}
+
+@keyframes chapterJumpPulseDark {
+  0% {
+    background-color: rgba(224, 122, 86, 0.36);
+    box-shadow: 0 0 0 2px rgba(224, 122, 86, 0.5);
+  }
+  55% {
+    background-color: rgba(224, 122, 86, 0.22);
+    box-shadow: 0 0 0 1px rgba(224, 122, 86, 0.32);
+  }
+  100% {
+    background-color: rgba(224, 122, 86, 0);
+    box-shadow: 0 0 0 0 rgba(224, 122, 86, 0);
+  }
+}
+
 .no-antialias .page-content {
   -webkit-font-smoothing: none;
   text-rendering: geometricPrecision;

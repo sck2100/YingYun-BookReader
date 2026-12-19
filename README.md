@@ -30,8 +30,8 @@
 ## 快速開始（使用者）
 
 1. 前往本倉庫的 **Releases** 頁面下載：
-   - **推薦（免安裝單檔版）**：`YingYun-BookReader-v3.0.4-Portable.exe`（內建 .NET 8，雙擊直接看書）
-   - **輕量資料夾版**：`YingYun-BookReader-v3.0.4-Lite.zip`（解壓後雙擊 `鶯韻中文電子書閱覽器.exe`，需系統裝有 .NET 8 Desktop Runtime）
+   - **推薦（免安裝單檔版）**：`YingYun-BookReader-v3.0.5-Portable.exe`（內建 .NET 8，雙擊直接看書）
+   - **輕量資料夾版**：`YingYun-BookReader-v3.0.5-Lite.zip`（解壓後雙擊 `鶯韻中文電子書閱覽器.exe`，需系統裝有 .NET 8 Desktop Runtime）
 2. 開啟後歡迎頁附有內建古典文選試讀本，或直接把 `.txt` / `.epub` / `.docx` 拖進視窗即可閱讀。
 3. **系統需求**：Windows 10 / 11（64 位元）、.NET 8 Desktop Runtime 與 Microsoft Edge WebView2 Runtime（Windows 11 與多數新版 Windows 10 已內建 WebView2）。
 
