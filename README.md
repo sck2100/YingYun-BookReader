@@ -1,6 +1,8 @@
 # 鶯韻・中文電子書閱覽器（YingYun Reader）
 
-一款專為 Windows 10 / 11 打造的**傳統直排雙頁**中文電子書閱讀器，保留實體書卷般的翻頁手感、書本中縫陰影與紙張材質，並支援現代多種電子書格式與繁簡台灣正體轉換。
+> [繁體中文](#主要功能) · [English Overview](#english-overview) · [測試報告 (TESTING.md)](TESTING.md) · [Latest Releases](https://github.com/sck2100/YingYun-BookReader/releases/latest)
+
+一款專為 Windows 10 / 11 打造的**傳統直排雙頁**多語系電子書閱讀器，保留實體書卷般的翻頁手感、書本中縫陰影與紙張材質，**完全離線運作、零廣告、不蒐集個人資料**，並支援現代多種電子書格式與繁簡台灣正體轉換。
 
 > **緣起與致敬**  
 > 本專案受 2004 年由 **林大右（RookieStudio）** 開發的經典免費軟體《中文電子書閱覽器 v2.0》所啟發。當年原版僅支援至 Windows XP 時代，為延續原作者「專為華人設計直排閱讀、免費分享給愛書人」的精神，本軟體以現代 .NET 8 + WebView2 技術**從零完全獨立重寫**，以 **MIT 授權完全開源**，歡迎自由使用、修改與分享。
@@ -70,3 +72,27 @@ dotnet publish ModernBookReader.csproj -c Release -r win-x64 --self-contained fa
 - **繁簡與台灣正體詞庫（`Assets/Dict/`）**：採用 [OpenCC](https://github.com/BYVoid/OpenCC) 官方詞庫，授權為 **Apache License 2.0**（詳見 `Assets/Dict/OPENCC-LICENSE.txt`）。
 - **歷史說明書典藏（`Assets/LegacyDoc/`）**：完整保留 2004 年《中文電子書閱覽器 v2.0》之圖文說明文件（`Help.htm` 及附圖，不含舊版執行檔），僅依原版 `donation.htm` 載明之免費自由散播條款留作懷舊與參考，原文件著作權仍歸原作者 **林大右（RookieStudio）** 所有。
 - 完整第三方元件清單見 [THIRD_PARTY_LICENSES.txt](THIRD_PARTY_LICENSES.txt)。
+
+---
+
+## English Overview
+
+**YingYun Reader** is a free, open-source (**MIT License**), **100% offline** desktop e-book and Markdown reader for **Windows 10 / 11**, inspired by the beloved 2004 classic Taiwanese vertical book reader and rebuilt from scratch with **.NET 8 + WebView2**.
+
+### Highlights
+- **3 Writing Directions & Dual-Page Physical Book Spread**:
+  - **Vertical RTL** (right-to-left traditional Chinese & Japanese vertical layout with kinsoku punctuation rules)
+  - **Horizontal LTR** (English, Korean, Chinese, Japanese)
+  - **Horizontal RTL** (Persian & Arabic with whole-word cursive measurement and authentic right-to-left page turning)
+- **7 Built-in UI Languages (Auto OS Detection)**: `繁體中文`, `简体中文`, `English`, `日本語`, `한국어`, `فارسی (RTL)`, and `العربية (RTL)` — modularized under `www/locales/*.json` for easy community translations.
+- **Broad Format Support**: `.txt` (auto UTF-8 / UTF-16 / Big5 / GBK + smart line reflow), `.md` (rich headings, quotes, code blocks, tables, task lists, local images & inline styles), `.pdf` (text layer + 3-level bookmarks + Kangxi radical normalization), `.epub`, `.mobi` / `.azw` (DRM-free), `.updb` / `.pdb` (Haodoo & PalmDOC), `.docx`, `.html`, and web URLs.
+- **Tactile Book Aesthetic**: 20 original seamless paper/wood/linen/marble textures, 6 eye-care & dark themes, center spine crease shadow, 6 classic page-flip animations (including 3D BookFlip), and offline OpenCC Simplified ↔ Traditional Chinese conversion.
+- **Privacy First**: Works completely offline with zero telemetry, zero ads, and zero cloud lock-in.
+
+### Quick Download (Windows 10 / 11 x64)
+1. Go to [**Releases**](https://github.com/sck2100/YingYun-BookReader/releases/latest).
+2. Download **`YingYun-BookReader-v3.2.1-Portable.exe`** (self-contained single file, ~72 MB, no .NET installation required) — or **`YingYun-BookReader-v3.2.1-Lite.zip`** (~3.5 MB, requires .NET 8 Desktop Runtime).
+3. Double-click to run and drag any book into the window. The interface language and default writing direction automatically adapt to your Windows system locale!
+
+### Contributing
+Issues, feature suggestions, new format parsers (`Services/Parsers/`), and new locale translations (`www/locales/*.json`) are all warmly welcome via Pull Requests! See [TESTING.md](TESTING.md) for verification details.
