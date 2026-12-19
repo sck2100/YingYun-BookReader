@@ -1,5 +1,6 @@
 // High-speed Chinese Book Paginator (Vertical RTL & Horizontal LTR)
-// Computes exact line breaks, kinsoku rules, chapter page mapping, and character offsets.
+// Supports rich semantic blocks (heading L1-L4, paragraph, quote, code, list, table, divider, image)
+// and per-character inline styles (bold, italic, inline-code, strikethrough) that survive line/page wraps.
 
 const NO_LINE_START = new Set(
   '，。、；：？！）」』》〉】〕｝》”’…—～·.,;:!?)]}'
@@ -7,6 +8,12 @@ const NO_LINE_START = new Set(
 const NO_LINE_END = new Set(
   '（「『《〈【〔｛“‘([{'
 );
+
+// Bitmask flags for inline character styling
+const STYLE_BOLD = 1;
+const STYLE_ITALIC = 2;
+const STYLE_CODE = 4;
+const STYLE_STRIKE = 8;
 
 class BookPaginator {
   constructor() {
@@ -44,7 +51,6 @@ class BookPaginator {
     let w = this.widthCache.get(ch);
     if (w === undefined) {
       w = this.ctx.measureText(ch).width;
-      // Fallback safety for certain CJK punctuation in proportional fonts
       if (this._isFullWidth(code) && w < fontSize * 0.85) {
         w = fontSize;
       }
@@ -54,10 +60,89 @@ class BookPaginator {
   }
 
   /**
-   * Paginates book.blocks for a single page viewport of (pageW x pageH).
-   * @param {Object} book - BookDocument from host
-   * @param {Object} opts - layout options
+   * Parses lightweight Markdown inline syntax (**bold**, *italic*, `code`, ~~strike~~)
+   * into { plain, styles: Uint8Array } with 1:1 character alignment.
    */
+  _parseRichInline(richText, fallbackPlain) {
+    if (!richText) {
+      return { plain: fallbackPlain || '', styles: null };
+    }
+    const chars = [];
+    const flags = [];
+    let i = 0;
+    const n = richText.length;
+
+    const pushRun = (str, mask) => {
+      for (let k = 0; k < str.length; k++) {
+        chars.push(str[k]);
+        flags.push(mask);
+      }
+    };
+
+    while (i < n) {
+      // Inline code: `...`
+      if (richText[i] === '`') {
+        const end = richText.indexOf('`', i + 1);
+        if (end > i + 1) {
+          pushRun(richText.slice(i + 1, end), STYLE_CODE);
+          i = end + 1;
+          continue;
+        }
+      }
+      // Bold: **...**
+      if (richText[i] === '*' && richText[i + 1] === '*') {
+        const end = richText.indexOf('**', i + 2);
+        if (end > i + 2) {
+          const inner = richText.slice(i + 2, end);
+          // Support inline code nested inside bold (e.g. **`PDF`**)
+          if (inner.includes('`')) {
+            const sub = this._parseRichInline(inner, inner);
+            for (let k = 0; k < sub.plain.length; k++) {
+              chars.push(sub.plain[k]);
+              flags.push((sub.styles ? sub.styles[k] : 0) | STYLE_BOLD);
+            }
+          } else {
+            pushRun(inner, STYLE_BOLD);
+          }
+          i = end + 2;
+          continue;
+        }
+      }
+      // Strikethrough: ~~...~~
+      if (richText[i] === '~' && richText[i + 1] === '~') {
+        const end = richText.indexOf('~~', i + 2);
+        if (end > i + 2) {
+          pushRun(richText.slice(i + 2, end), STYLE_STRIKE);
+          i = end + 2;
+          continue;
+        }
+      }
+      // Italic: *...*
+      if (richText[i] === '*' && richText[i + 1] !== '*') {
+        const end = richText.indexOf('*', i + 1);
+        if (end > i + 1 && richText[end + 1] !== '*') {
+          pushRun(richText.slice(i + 1, end), STYLE_ITALIC);
+          i = end + 1;
+          continue;
+        }
+      }
+      chars.push(richText[i]);
+      flags.push(0);
+      i++;
+    }
+
+    return { plain: chars.join(''), styles: new Uint8Array(flags) };
+  }
+
+  _headingFontSize(baseSize, level) {
+    switch (level) {
+      case 1: return Math.round(baseSize * 1.24);
+      case 2: return Math.round(baseSize * 1.14);
+      case 3: return Math.round(baseSize * 1.07);
+      default: return Math.round(baseSize * 1.02);
+    }
+  }
+
   paginate(book, opts) {
     const {
       pageWidth,
@@ -82,7 +167,6 @@ class BookPaginator {
       ? Math.max(1, Math.floor((usableW + (linePitch - fontSize) * 0.35) / linePitch))
       : Math.max(1, Math.floor((usableH + (linePitch - fontSize) * 0.35) / linePitch));
 
-    // Slight safety margin so HarfBuzz never clips the final glyph
     const maxLineExtent = isVertical
       ? Math.max(fontSize * 3, usableH - 6)
       : Math.max(fontSize * 4, usableW - 6);
@@ -90,8 +174,12 @@ class BookPaginator {
     const weight = bold ? '700' : '400';
     const style = italic ? 'italic' : 'normal';
     const bodyFontSpec = `${style} ${weight} ${fontSize}px "${fontFamily}", "DFKai-SB", "Microsoft JhengHei", serif`;
-    const headFontSize = Math.round(fontSize * 1.12);
-    const headFontSpec = `${style} 700 ${headFontSize}px "${fontFamily}", "DFKai-SB", "Microsoft JhengHei", serif`;
+    const codeFontSize = Math.max(12, Math.round(fontSize * 0.84));
+    const codeFontSpec = `normal 400 ${codeFontSize}px Consolas, "Cascadia Mono", "Microsoft JhengHei", monospace`;
+    const quoteFontSize = Math.max(13, Math.round(fontSize * 0.96));
+    const quoteFontSpec = `${style} ${weight} ${quoteFontSize}px "${fontFamily}", "DFKai-SB", "Microsoft JhengHei", serif`;
+    const tableFontSize = Math.max(13, Math.round(fontSize * 0.92));
+    const tableFontSpec = `${style} ${weight} ${tableFontSize}px "${fontFamily}", "DFKai-SB", "Microsoft JhengHei", serif`;
 
     const pages = [];
     const blockToPage = new Array(book.blocks.length).fill(0);
@@ -125,14 +213,16 @@ class BookPaginator {
 
     for (let bi = 0; bi < book.blocks.length; bi++) {
       const block = book.blocks[bi];
+      const bType = block.type || 'paragraph';
 
-      if (block.type === 'image' && block.imageData) {
+      if (bType === 'image' && block.imageData) {
         flushPage();
         blockToPage[bi] = pages.length;
         pages.push({
           index: pages.length,
           isImagePage: true,
           imageData: block.imageData,
+          caption: block.text || '',
           lines: [],
           startChar: runningCharOffset,
           endChar: runningCharOffset,
@@ -141,23 +231,72 @@ class BookPaginator {
         continue;
       }
 
-      const rawText = block.text || '';
+      if (bType === 'divider') {
+        blockToPage[bi] = pages.length;
+        pushLine({
+          text: '',
+          styles: null,
+          blockType: 'divider',
+          isHeading: false,
+          isBlank: false,
+          isDivider: true,
+          blockIndex: bi,
+          charStart: runningCharOffset,
+          charEnd: runningCharOffset
+        });
+        continue;
+      }
+
+      const parsedInline = this._parseRichInline(block.richText, block.text || '');
+      const rawText = parsedInline.plain;
+      const rawStyles = parsedInline.styles;
+
       if (rawText.length === 0) {
         blockToPage[bi] = pages.length;
         continue;
       }
 
-      const isHeading = block.type === 'heading';
-      const effFontSize = isHeading ? headFontSize : fontSize;
-      this._configureFont(isHeading ? headFontSpec : bodyFontSpec);
+      const isHeading = bType === 'heading';
+      const isCode = bType === 'code';
+      const isQuote = bType === 'quote';
+      const isList = bType === 'list';
+      const isTable = bType === 'table';
+      const headingLevel = isHeading ? Math.max(1, Math.min(4, block.level || 1)) : 0;
 
-      // Give chapter headings breathing space (blank separator if mid-page, or start cleanly)
+      // Choose effective font spec & width budget per block type
+      let effFontSize = fontSize;
+      let effCharSpacing = charSpacing;
+      let effMaxExtent = maxLineExtent;
+
+      if (isHeading) {
+        effFontSize = this._headingFontSize(fontSize, headingLevel);
+        this._configureFont(`${style} 700 ${effFontSize}px "${fontFamily}", "DFKai-SB", "Microsoft JhengHei", serif`);
+      } else if (isCode) {
+        effFontSize = codeFontSize;
+        effCharSpacing = 0;
+        effMaxExtent = Math.max(fontSize * 3, maxLineExtent - 22);
+        this._configureFont(codeFontSpec);
+      } else if (isQuote) {
+        effFontSize = quoteFontSize;
+        effMaxExtent = Math.max(fontSize * 3, maxLineExtent - 22);
+        this._configureFont(quoteFontSpec);
+      } else if (isTable) {
+        effFontSize = tableFontSize;
+        effMaxExtent = Math.max(fontSize * 3, maxLineExtent - 16);
+        this._configureFont(tableFontSpec);
+      } else {
+        this._configureFont(bodyFontSpec);
+      }
+
+      // Add subtle breathing space before headings
       if (isHeading && currentLines.length > 0) {
         if (currentLines.length >= linesPerPage - 2) {
           flushPage();
-        } else {
+        } else if (!currentLines[currentLines.length - 1].isBlank) {
           pushLine({
             text: '',
+            styles: null,
+            blockType: 'blank',
             isHeading: false,
             isBlank: true,
             blockIndex: bi,
@@ -169,79 +308,104 @@ class BookPaginator {
 
       blockToPage[bi] = pages.length;
 
-      // Natural two-em Chinese paragraph indentation for narrative paragraphs
-      let displayText = rawText;
-      let indentOffset = 0;
-      if (!isHeading && !rawText.startsWith('　') && !rawText.startsWith('• ') && !rawText.startsWith('──')) {
-        displayText = '　　' + rawText;
-        indentOffset = 2;
+      // Build display prefix (indent or list marker) & matching style array
+      let prefix = '';
+      let continuationPrefix = '';
+
+      if (bType === 'paragraph') {
+        if (!rawText.startsWith('　') && !rawText.startsWith('• ') && !rawText.startsWith('──')) {
+          prefix = '　　';
+        }
+      } else if (isList) {
+        const nest = '　'.repeat(Math.max(0, Math.min(3, block.level || 0)));
+        const marker = block.meta || '•';
+        prefix = `${nest}${marker} `;
+        continuationPrefix = `${nest}　`;
       }
 
-      // Break displayText into lines using fast cached glyph metrics + kinsoku
-      const len = displayText.length;
+      // Break rawText into lines cleanly
+      const len = rawText.length;
       let pos = 0;
-      while (pos < len) {
-        let extent = 0;
-        let end = pos;
+      let lineIdxInBlock = 0;
 
+      while (pos < len) {
+        const linePrefix = lineIdxInBlock === 0 ? prefix : continuationPrefix;
+        let extent = 0;
+        for (let k = 0; k < linePrefix.length; k++) {
+          extent += this._measureAdvance(linePrefix[k], effFontSize, effCharSpacing, isVertical);
+        }
+
+        let end = pos;
         while (end < len) {
-          const ch = displayText[end];
-          const adv = this._measureAdvance(ch, effFontSize, charSpacing, isVertical);
-          if (extent + adv > maxLineExtent && end > pos) {
+          const ch = rawText[end];
+          const adv = this._measureAdvance(ch, effFontSize, effCharSpacing, isVertical);
+          if (extent + adv > effMaxExtent && end > pos) {
             break;
           }
           extent += adv;
           end++;
         }
 
-        // Kinsoku adjustments (only if not at the very end of the block)
-        if (end < len && end - pos > 2) {
-          const nextCh = displayText[end];
-          const lastCh = displayText[end - 1];
+        // Kinsoku adjustments (skip for code blocks)
+        if (!isCode && end < len && end - pos > 2) {
+          const nextCh = rawText[end];
+          const lastCh = rawText[end - 1];
 
-          // Avoid line-start punctuation
           if (NO_LINE_START.has(nextCh)) {
-            const nextAdv = this._measureAdvance(nextCh, effFontSize, charSpacing, isVertical);
-            if (extent + nextAdv <= maxLineExtent + effFontSize * 0.45) {
+            const nextAdv = this._measureAdvance(nextCh, effFontSize, effCharSpacing, isVertical);
+            if (extent + nextAdv <= effMaxExtent + effFontSize * 0.45) {
               end++;
-            } else if (end - pos > 3 && !NO_LINE_END.has(displayText[end - 2])) {
+            } else if (end - pos > 3 && !NO_LINE_END.has(rawText[end - 2])) {
               end--;
             }
           } else if (NO_LINE_END.has(lastCh) && end - pos > 2) {
-            // Avoid orphan opening bracket at end of line
             end--;
           } else if (!isVertical && /[A-Za-z0-9]/.test(nextCh) && /[A-Za-z0-9]/.test(lastCh)) {
-            // Avoid splitting short ASCII words in horizontal mode
             let back = end - 1;
-            while (back > pos && /[A-Za-z0-9]/.test(displayText[back - 1]) && end - back < 14) {
+            while (back > pos && /[A-Za-z0-9]/.test(rawText[back - 1]) && end - back < 14) {
               back--;
             }
-            if (back > pos && displayText[back - 1] === ' ') {
+            if (back > pos && rawText[back - 1] === ' ') {
               end = back;
             }
           }
         }
 
-        const slice = displayText.slice(pos, end);
-        const origStart = runningCharOffset + Math.max(0, pos - indentOffset);
-        const origEnd = runningCharOffset + Math.max(0, end - indentOffset);
+        const slice = linePrefix + rawText.slice(pos, end);
+        let lineStyles = null;
+        if (rawStyles) {
+          lineStyles = new Uint8Array(slice.length);
+          for (let k = 0; k < end - pos; k++) {
+            lineStyles[linePrefix.length + k] = rawStyles[pos + k];
+          }
+        }
 
         pushLine({
           text: slice,
+          styles: lineStyles,
+          blockType: bType,
+          headingLevel,
           isHeading,
           isBlank: false,
+          isDivider: false,
+          isTableHeader: isTable && block.meta === 'header',
+          meta: lineIdxInBlock === 0 ? (block.meta || null) : null,
+          effFontSize,
           blockIndex: bi,
-          charStart: origStart,
-          charEnd: origEnd
+          charStart: runningCharOffset + pos,
+          charEnd: runningCharOffset + end
         });
 
         pos = end;
+        lineIdxInBlock++;
       }
 
-      // Add a blank separator line after heading if room remains on page
-      if (isHeading && currentLines.length > 0 && currentLines.length < linesPerPage) {
+      // Add a blank separator line after H1/H2 headings if room remains
+      if (isHeading && headingLevel <= 2 && currentLines.length > 0 && currentLines.length < linesPerPage) {
         pushLine({
           text: '',
+          styles: null,
+          blockType: 'blank',
           isHeading: false,
           isBlank: true,
           blockIndex: bi,
@@ -255,11 +419,10 @@ class BookPaginator {
 
     flushPage();
 
-    // Ensure at least 1 empty page if file was empty
     if (pages.length === 0) {
       pages.push({
         index: 0,
-        lines: [{ text: '（此檔案無文字內容）', isHeading: false, isBlank: false, blockIndex: 0, charStart: 0, charEnd: 0 }],
+        lines: [{ text: '（此檔案無文字內容）', styles: null, blockType: 'paragraph', isHeading: false, isBlank: false, blockIndex: 0, charStart: 0, charEnd: 0 }],
         startChar: 0,
         endChar: 0,
         firstBlockIndex: 0
@@ -275,9 +438,6 @@ class BookPaginator {
     };
   }
 
-  /**
-   * Binary search page index for a given global character offset.
-   */
   findPageByCharOffset(pages, charOffset) {
     if (!pages || pages.length === 0) return 0;
     let lo = 0;

@@ -1230,17 +1230,179 @@ body.chrome-dark .book-surface.show-page-border .page-border-frame {
   width: 100%;
   height: 100%;
   display: flex;
+  flex-direction: column;
   align-items: center;
   justify-content: center;
+  gap: 10px;
   padding: 12px;
 }
 
 .page-image-wrap img {
   max-width: 100%;
-  max-height: 100%;
+  max-height: calc(100% - 28px);
   object-fit: contain;
   border-radius: 4px;
   box-shadow: 0 4px 16px rgba(0, 0, 0, 0.16);
+}
+
+.page-image-caption {
+  font-size: 13px;
+  opacity: 0.72;
+  text-align: center;
+}
+
+/* ==================== RICH MARKDOWN / LITERARY BLOCK STYLES ==================== */
+.h-line.h-lvl-1 {
+  color: var(--accent);
+  border-bottom: 1.5px solid rgba(154, 59, 43, 0.32);
+}
+
+.v-col.h-lvl-1 {
+  color: var(--accent);
+  border-left: 1.5px solid rgba(154, 59, 43, 0.32);
+}
+
+.h-line.h-lvl-2, .v-col.h-lvl-2 {
+  color: var(--accent);
+}
+
+/* Blockquote */
+.h-line.is-quote {
+  background: rgba(154, 59, 43, 0.055);
+  border-left: 3px solid rgba(154, 59, 43, 0.55);
+  padding-left: 12px;
+  padding-right: 8px;
+  opacity: 0.92;
+}
+
+.v-col.is-quote {
+  background: rgba(154, 59, 43, 0.055);
+  border-top: 3px solid rgba(154, 59, 43, 0.55);
+  padding-top: 10px;
+  padding-bottom: 6px;
+  opacity: 0.92;
+}
+
+body.chrome-dark .h-line.is-quote,
+body.chrome-dark .v-col.is-quote {
+  background: rgba(210, 118, 92, 0.09);
+  border-color: rgba(210, 118, 92, 0.6);
+}
+
+/* Code Blocks */
+.h-line.is-code, .v-col.is-code {
+  font-family: Consolas, "Cascadia Mono", "Microsoft JhengHei", monospace !important;
+  letter-spacing: 0px !important;
+  background: rgba(42, 34, 26, 0.065);
+  position: relative;
+}
+
+.h-line.is-code {
+  padding-left: 12px;
+  padding-right: 12px;
+  border-left: 2px solid rgba(90, 76, 62, 0.35);
+}
+
+.v-col.is-code {
+  padding-top: 10px;
+  padding-bottom: 8px;
+  border-top: 2px solid rgba(90, 76, 62, 0.35);
+}
+
+body.chrome-dark .h-line.is-code,
+body.chrome-dark .v-col.is-code {
+  background: rgba(255, 255, 255, 0.07);
+  border-color: rgba(210, 200, 185, 0.3);
+}
+
+.code-lang-badge {
+  position: absolute;
+  right: 8px;
+  top: 2px;
+  font-size: 10px;
+  font-family: Consolas, monospace;
+  text-transform: uppercase;
+  padding: 1px 6px;
+  border-radius: 4px;
+  background: rgba(154, 59, 43, 0.14);
+  color: var(--accent);
+  writing-mode: horizontal-tb;
+  pointer-events: none;
+}
+
+/* Tables */
+.h-line.is-table {
+  padding-left: 8px;
+  padding-right: 8px;
+  border-bottom: 1px solid rgba(90, 72, 52, 0.14);
+}
+
+.v-col.is-table {
+  padding-top: 6px;
+  padding-bottom: 6px;
+  border-left: 1px solid rgba(90, 72, 52, 0.14);
+}
+
+.h-line.is-table-header,
+.v-col.is-table-header {
+  font-weight: 700;
+  background: rgba(154, 59, 43, 0.09);
+}
+
+body.chrome-dark .h-line.is-table-header,
+body.chrome-dark .v-col.is-table-header {
+  background: rgba(210, 118, 92, 0.14);
+}
+
+/* Divider Rule */
+.h-line.is-divider {
+  justify-content: center;
+}
+
+.h-line.is-divider .md-hr {
+  display: block;
+  width: 72%;
+  height: 1px;
+  background: linear-gradient(to right, transparent, rgba(154, 59, 43, 0.45), transparent);
+}
+
+.v-col.is-divider {
+  justify-content: center;
+}
+
+.v-col.is-divider .md-hr {
+  display: block;
+  height: 72%;
+  width: 1px;
+  background: linear-gradient(to bottom, transparent, rgba(154, 59, 43, 0.45), transparent);
+}
+
+/* Inline Markdown Formatting */
+.md-b {
+  font-weight: 700;
+}
+
+.md-i {
+  font-style: italic;
+}
+
+.md-s {
+  text-decoration: line-through;
+  opacity: 0.65;
+}
+
+.md-c {
+  font-family: Consolas, "Cascadia Mono", "Microsoft JhengHei", monospace;
+  font-size: 0.88em;
+  background: rgba(154, 59, 43, 0.1);
+  color: var(--accent);
+  border-radius: 3px;
+  padding: 0 3px;
+}
+
+body.chrome-dark .md-c {
+  background: rgba(214, 122, 92, 0.18);
+  color: #E3937B;
 }
 
 .search-hl {

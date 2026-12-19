@@ -818,7 +818,14 @@
       wrap.className = 'page-image-wrap';
       const img = document.createElement('img');
       img.src = pageObj.imageData;
+      if (pageObj.caption) img.alt = pageObj.caption;
       wrap.appendChild(img);
+      if (pageObj.caption) {
+        const cap = document.createElement('div');
+        cap.className = 'page-image-caption';
+        cap.textContent = pageObj.caption;
+        wrap.appendChild(cap);
+      }
       contentEl.appendChild(wrap);
       footerEl.textContent = `— ${pageObj.index + 1} —`;
       return;
@@ -829,21 +836,29 @@
     container.className = isVert ? 'page-lines-vertical' : 'page-lines-horizontal';
 
     const pitch = tab.layout.linePitch;
-    const headSize = Math.round(settings.fontSize * 1.12);
     const q = tab.searchQuery ? tab.searchQuery.trim() : '';
     const hlBlock = tab.highlightBlockIndex;
     let hlLineCount = 0;
 
     for (const line of pageObj.lines) {
       const div = document.createElement('div');
-      let cls = (isVert ? 'v-col' : 'h-line') + (line.isHeading ? ' is-heading' : '');
-      if (hlBlock !== undefined && hlBlock !== null && !line.isBlank && line.blockIndex === hlBlock) {
-        // Highlight all lines of a heading, or the opening line of a target paragraph
+      const bType = line.blockType || (line.isHeading ? 'heading' : 'paragraph');
+      let cls = isVert ? 'v-col' : 'h-line';
+
+      if (line.isHeading) cls += ` is-heading h-lvl-${line.headingLevel || 1}`;
+      else if (line.isDivider || bType === 'divider') cls += ' is-divider';
+      else if (bType === 'quote') cls += ' is-quote';
+      else if (bType === 'code') cls += ' is-code';
+      else if (bType === 'list') cls += ' is-list';
+      else if (bType === 'table') cls += line.isTableHeader ? ' is-table is-table-header' : ' is-table';
+
+      if (hlBlock !== undefined && hlBlock !== null && !line.isBlank && !line.isDivider && line.blockIndex === hlBlock) {
         if (line.isHeading || hlLineCount === 0) {
           cls += ' chapter-jump-hl';
           hlLineCount++;
         }
       }
+
       div.className = cls;
       div.dataset.blockIndex = String(line.blockIndex);
       if (isVert) {
@@ -851,22 +866,63 @@
       } else {
         div.style.height = `${pitch}px`;
       }
-      if (line.isHeading) {
-        div.style.fontSize = `${headSize}px`;
+      if (line.effFontSize && line.effFontSize !== settings.fontSize) {
+        div.style.fontSize = `${line.effFontSize}px`;
       }
 
-      if (line.isBlank) {
+      if (line.isDivider || bType === 'divider') {
+        div.innerHTML = '<span class="md-hr"></span>';
+      } else if (line.isBlank) {
         div.innerHTML = '&nbsp;';
+      } else if (line.styles) {
+        div.innerHTML = renderStyledLineHtml(line.text, line.styles, q);
       } else if (q && line.text.toLowerCase().includes(q.toLowerCase())) {
         div.innerHTML = highlightMatches(line.text, q);
       } else {
         div.textContent = line.text;
       }
+
+      if (bType === 'code' && line.meta) {
+        const badge = document.createElement('span');
+        badge.className = 'code-lang-badge';
+        badge.textContent = line.meta;
+        div.appendChild(badge);
+      }
+
       container.appendChild(div);
     }
 
     contentEl.appendChild(container);
     footerEl.textContent = `— ${pageObj.index + 1} —`;
+  }
+
+  function renderStyledLineHtml(text, styles, query) {
+    let html = '';
+    const n = text.length;
+    let i = 0;
+    while (i < n) {
+      const mask = styles[i] || 0;
+      let j = i + 1;
+      while (j < n && (styles[j] || 0) === mask) j++;
+
+      const segment = text.slice(i, j);
+      const inner = (query && segment.toLowerCase().includes(query.toLowerCase()))
+        ? highlightMatches(segment, query)
+        : escapeHtml(segment);
+
+      if (mask === 0) {
+        html += inner;
+      } else {
+        const classes = [];
+        if (mask & 1) classes.push('md-b');
+        if (mask & 2) classes.push('md-i');
+        if (mask & 4) classes.push('md-c');
+        if (mask & 8) classes.push('md-s');
+        html += `<span class="${classes.join(' ')}">${inner}</span>`;
+      }
+      i = j;
+    }
+    return html;
   }
 
   function highlightMatches(text, query) {
