@@ -119,6 +119,8 @@ public static class EncodingService
             "utf-16be" => Encoding.BigEndianUnicode,
             "big5" or "cp950" or "950" => Encoding.GetEncoding(950),
             "gbk" or "gb2312" or "gb18030" or "cp936" or "936" => Encoding.GetEncoding(54936),
+            "windows-1251" or "cp1251" or "1251" => Encoding.GetEncoding(1251),
+            "windows-874" or "cp874" or "874" or "tis-620" => Encoding.GetEncoding(874),
             _ => Encoding.UTF8
         };
     }
@@ -130,6 +132,8 @@ public static class EncodingService
         1201 => "UTF-16BE",
         950 => "Big5",
         54936 or 936 => "GB18030",
+        1251 => "Windows-1251",
+        874 => "Windows-874",
         _ => enc.WebName.ToUpperInvariant()
     };
 

@@ -1237,6 +1237,12 @@ body.chrome-dark .book-surface.show-page-border .page-border-frame {
   font-family: "Vazirmatn", "Segoe UI", "Tahoma", "Arial", sans-serif;
 }
 
+/* Thai Horizontal Book Lines — zero letter-spacing keeps combining vowels/tone marks attached */
+.h-line.is-thai-line {
+  letter-spacing: 0px !important;
+  font-family: "Leelawadee UI", "Tahoma", "Segoe UI", sans-serif;
+}
+
 .h-line.is-rtl-line.is-quote {
   border-left: none;
   border-right: 3px solid rgba(154, 59, 43, 0.55);

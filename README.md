@@ -15,16 +15,16 @@
 
 ## 主要功能
 
-- **7 國介面語系（自動偵測系統語系）與全方向世界級排版**
-  - 首次啟動自動偵測 Windows 系統語系並配對最自然的排版方向，內建 **繁體中文、简体中文、English、日本語、한국어、فارسی（波斯文 RTL）、العربية（阿拉伯文 RTL）** 一鍵即時切換，模組化存放於 `www/locales/*.json`。
-  - **三種排版方向**：**直排（由右至左，中／日文傳統書卷）**、**橫排（由左至右 LTR，中／英／韓／日）**、**橫排（由右至左 RTL，波斯文／阿拉伯文，支援整詞連寫量測與右至左實體書雙頁翻頁）**。
+- **10 國介面語系（自動偵測系統語系）與全方向世界級排版**
+  - 首次啟動自動偵測 Windows 系統語系並配對最自然的排版方向，內建 **繁體中文、简体中文、English、日本語、한국어、فارسی（波斯文 RTL）、العربية（阿拉伯文 RTL）、Русский（俄文）、Français（法文）、ภาษาไทย（泰文）** 一鍵即時切換，模組化存放於 `www/locales/*.json`。
+  - **三種排版方向與原生語言斷詞**：**直排（由右至左，中／日文傳統書卷）**、**橫排（由左至右 LTR，中／英／韓／日／俄／法／泰，支援 Unicode 整詞斷行與泰文 `Intl.Segmenter` 原生斷詞＋聲調符號不分離）**、**橫排（由右至左 RTL，波斯文／阿拉伯文，支援整詞連寫量測與右至左實體書雙頁翻頁）**。
   - **書本中縫漸層陰影**與**古典書頁內框線**，模擬翻開實體書的視覺層次，並內建中文／日文**行頭避頭點**排版。
 - **20 款原創高清無縫紙紋與護眼主題**
   - 內建宣紙米白、古籍泛黃、再生纖維紙、手工棉紙、雅致直格／櫻粉／天青信紙、護眼竹葉紙、亞麻帆布、古風竹簡、橡木／胡桃木紋、白玉／翡翠大理石等 20 款演算法原創無縫材質，外加 6 款護眼／夜間深色主題。
   - 支援平鋪、等比填滿、延展、背景柔化淡出與翻頁隨機切換；只要將喜愛的圖片放入 `Background/` 資料夾即可使用。
 - **現代多格式與智慧編碼**
   - 支援 **`.txt`、`.pdf`（文字型 PDF 含書籤目錄與康熙部首碼修正）、`.epub`（含章節目錄與插圖）、`.mobi` / `.azw`（無 DRM）、`.updb` / `.pdb`（好讀電子書與 PalmDOC）、`.docx`、`.html` / `.htm`、`.md`（完整語意排版：H1–H4、引文框、清單與核取方塊、程式碼區塊、表格、本機圖片、行內粗斜體與行內碼）**，以及直接輸入網址抓取網頁文章閱讀。
-  - 自動偵測 **UTF-8 / UTF-16 / Big5 / GBK (GB18030)**，也可隨時手動切換編碼重載。
+  - 自動偵測 **UTF-8 / UTF-16 / Big5 / GBK (GB18030)**，並支援手動切換 **Windows-1251（俄文）**、**Windows-874（泰文）** 等傳統編碼重載。
   - 整合 **OpenCC（Apache-2.0）** 繁簡與台灣正體慣用語詞庫（超過 39,000 筆詞條），開檔自動偵測簡體並精準轉換。
 - **豐富閱讀輔助**
   - **6 種翻頁動畫**：3D 書本翻頁、淡入淡出、滑動覆蓋、百葉窗、掃描線、條狀交錯（速度可調／可關閉）。
@@ -36,8 +36,8 @@
 ## 快速開始（使用者）
 
 1. 前往本倉庫的 **Releases** 頁面下載：
-   - **推薦（免安裝單檔版）**：`YingYun-BookReader-v3.2.1-Portable.exe`（內建 .NET 8，雙擊直接看書）
-   - **輕量資料夾版**：`YingYun-BookReader-v3.2.1-Lite.zip`（解壓後雙擊 `鶯韻中文電子書閱覽器.exe`，需系統裝有 .NET 8 Desktop Runtime）
+   - **推薦（免安裝單檔版）**：`YingYun-BookReader-v3.3.0-Portable.exe`（內建 .NET 8，雙擊直接看書）
+   - **輕量資料夾版**：`YingYun-BookReader-v3.3.0-Lite.zip`（解壓後雙擊 `鶯韻中文電子書閱覽器.exe`，需系統裝有 .NET 8 Desktop Runtime）
 2. 開啟後歡迎頁附有內建古典文選試讀本，或直接把 `.txt` / `.epub` / `.docx` 拖進視窗即可閱讀。
 3. **系統需求**：Windows 10 / 11（64 位元）、.NET 8 Desktop Runtime 與 Microsoft Edge WebView2 Runtime（Windows 11 與多數新版 Windows 10 已內建 WebView2）。
 
@@ -86,16 +86,16 @@ dotnet publish ModernBookReader.csproj -c Release -r win-x64 --self-contained fa
 ### Highlights
 - **3 Writing Directions & Dual-Page Physical Book Spread**:
   - **Vertical RTL** (right-to-left traditional Chinese & Japanese vertical layout with kinsoku punctuation rules)
-  - **Horizontal LTR** (English, Korean, Chinese, Japanese)
+  - **Horizontal LTR** (English, Korean, Chinese, Japanese, Russian, French & Thai — featuring Unicode word-boundary wrapping and built-in `Intl.Segmenter` Thai word segmentation)
   - **Horizontal RTL** (Persian & Arabic with whole-word cursive measurement and authentic right-to-left page turning)
-- **7 Built-in UI Languages (Auto OS Detection)**: `繁體中文`, `简体中文`, `English`, `日本語`, `한국어`, `فارسی (RTL)`, and `العربية (RTL)` — modularized under `www/locales/*.json` for easy community translations.
-- **Broad Format Support**: `.txt` (auto UTF-8 / UTF-16 / Big5 / GBK + smart line reflow), `.md` (rich headings, quotes, code blocks, tables, task lists, local images & inline styles), `.pdf` (text layer + 3-level bookmarks + Kangxi radical normalization), `.epub`, `.mobi` / `.azw` (DRM-free), `.updb` / `.pdb` (Haodoo & PalmDOC), `.docx`, `.html`, and web URLs.
+- **10 Built-in UI Languages (Auto OS Detection)**: `繁體中文`, `简体中文`, `English`, `日本語`, `한국어`, `فارسی (RTL)`, `العربية (RTL)`, `Русский`, `Français`, and `ภาษาไทย` — modularized under `www/locales/*.json` for easy community translations.
+- **Broad Format Support**: `.txt` (auto UTF-8 / UTF-16 / Big5 / GBK + manual Windows-1251 / Windows-874 + smart line reflow), `.md` (rich headings, quotes, code blocks, tables, task lists, local images & inline styles), `.pdf` (text layer + 3-level bookmarks + Kangxi radical normalization), `.epub`, `.mobi` / `.azw` (DRM-free), `.updb` / `.pdb` (Haodoo & PalmDOC), `.docx`, `.html`, and web URLs.
 - **Tactile Book Aesthetic**: 20 original seamless paper/wood/linen/marble textures, 6 eye-care & dark themes, center spine crease shadow, 6 classic page-flip animations (including 3D BookFlip), and offline OpenCC Simplified ↔ Traditional Chinese conversion.
 - **Privacy First**: Works completely offline with zero telemetry, zero ads, and zero cloud lock-in.
 
 ### Quick Download (Windows 10 / 11 x64)
 1. Go to [**Releases**](https://github.com/sck2100/YingYun-BookReader/releases/latest).
-2. Download **`YingYun-BookReader-v3.2.1-Portable.exe`** (self-contained single file, ~72 MB, no .NET installation required) — or **`YingYun-BookReader-v3.2.1-Lite.zip`** (~3.5 MB, requires .NET 8 Desktop Runtime).
+2. Download **`YingYun-BookReader-v3.3.0-Portable.exe`** (self-contained single file, ~72 MB, no .NET installation required) — or **`YingYun-BookReader-v3.3.0-Lite.zip`** (~3.5 MB, requires .NET 8 Desktop Runtime).
 3. Double-click to run and drag any book into the window. The interface language and default writing direction automatically adapt to your Windows system locale!
 
 ### Contributing

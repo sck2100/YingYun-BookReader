@@ -11,7 +11,10 @@
     { code: 'ja',    label: '日本語',    dir: 'ltr' },
     { code: 'ko',    label: '한국어',    dir: 'ltr' },
     { code: 'fa',    label: 'فارسی',    dir: 'rtl' },
-    { code: 'ar',    label: 'العربية',  dir: 'rtl' }
+    { code: 'ar',    label: 'العربية',  dir: 'rtl' },
+    { code: 'ru',    label: 'Русский',  dir: 'ltr' },
+    { code: 'fr',    label: 'Français', dir: 'ltr' },
+    { code: 'th',    label: 'ภาษาไทย',  dir: 'ltr' }
   ];
 
   function detectBestLocale(systemLocale) {
@@ -22,6 +25,9 @@
     if (raw.startsWith('ko')) return 'ko';
     if (raw.startsWith('fa') || raw.startsWith('prs')) return 'fa';
     if (raw.startsWith('ar')) return 'ar';
+    if (raw.startsWith('ru')) return 'ru';
+    if (raw.startsWith('fr')) return 'fr';
+    if (raw.startsWith('th')) return 'th';
     return 'en';
   }
 

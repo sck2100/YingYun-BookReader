@@ -898,6 +898,7 @@
       else if (bType === 'list') cls += ' is-list';
       else if (bType === 'table') cls += line.isTableHeader ? ' is-table is-table-header' : ' is-table';
       if (line.isRtlLine) cls += ' is-rtl-line';
+      if (line.isThaiLine) cls += ' is-thai-line';
 
       if (hlBlock !== undefined && hlBlock !== null && !line.isBlank && !line.isDivider && line.blockIndex === hlBlock) {
         if (line.isHeading || hlLineCount === 0) {

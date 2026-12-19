@@ -39,6 +39,7 @@ public class FileSystemService
         "楷體", "KaiTi", "仿宋", "FangSong", "宋體", "SimSun", "微軟雅黑", "Microsoft YaHei",
         "Yu Mincho", "游明朝", "Meiryo", "メイリオ", "MS Mincho",
         "Malgun Gothic", "맑은 고딕", "Batang",
+        "Leelawadee UI",
         "Vazirmatn", "B Nazanin", "Tahoma", "Segoe UI", "Georgia"
     };
 
@@ -49,7 +50,7 @@ public class FileSystemService
     public string LegacyHelpPath { get; }
     public string DataDir { get; }
 
-    private const string BundleVersion = "3.2.1-yingyun";
+    private const string BundleVersion = "3.3.0-yingyun";
 
     public FileSystemService()
     {

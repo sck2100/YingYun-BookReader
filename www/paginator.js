@@ -21,6 +21,9 @@ class BookPaginator {
     this.ctx = this.canvas.getContext('2d');
     this.widthCache = new Map();
     this.cacheKey = '';
+    this.thaiSegmenter = (typeof Intl !== 'undefined' && typeof Intl.Segmenter === 'function')
+      ? new Intl.Segmenter('th', { granularity: 'word' })
+      : null;
   }
 
   _configureFont(fontSpec) {
@@ -50,6 +53,16 @@ class BookPaginator {
 
   _hasCjk(str) {
     return /[\u3040-\u30FF\u4E00-\u9FFF]/.test(str);
+  }
+
+  _hasThai(str) {
+    return /[\u0E00-\u0E7F]/.test(str);
+  }
+
+  _isWordChar(ch) {
+    if (!ch) return false;
+    if (this._isFullWidth(ch.charCodeAt(0))) return false;
+    return /[\p{L}\p{N}]/u.test(ch);
   }
 
   _measureAdvance(ch, fontSize, charSpacing, isVertical) {
@@ -421,7 +434,96 @@ class BookPaginator {
         continue;
       }
 
-      // Break rawText into lines cleanly (CJK / Latin / Korean)
+      // Word-segmented wrapping for Thai script (no spaces between words + combining tone/vowel marks)
+      if (!isVertical && !isRtlBlock && !isCode && this._hasThai(rawText) && this.thaiSegmenter) {
+        const thaiWeight = (isHeading || bold) ? '700' : '400';
+        this._configureFont(`${style} ${thaiWeight} ${effFontSize}px "Leelawadee UI", "Tahoma", "Segoe UI", sans-serif`);
+        const thaiMaxExtent = Math.max(fontSize * 3, effMaxExtent - 8);
+        const segments = Array.from(this.thaiSegmenter.segment(rawText));
+        let lineText = '';
+        let lineStartOrig = 0;
+        let lineIdxInBlock = 0;
+
+        const emitThaiLine = (txt, origStart, origEnd) => {
+          const linePrefix = lineIdxInBlock === 0 ? prefix : continuationPrefix;
+          const full = linePrefix + txt;
+          let lineStyles = null;
+          if (rawStyles) {
+            lineStyles = new Uint8Array(full.length);
+            for (let k = 0; k < Math.min(txt.length, rawStyles.length - origStart); k++) {
+              lineStyles[linePrefix.length + k] = rawStyles[origStart + k];
+            }
+          }
+          pushLine({
+            text: full,
+            styles: lineStyles,
+            blockType: bType,
+            headingLevel,
+            isHeading,
+            isBlank: false,
+            isDivider: false,
+            isThaiLine: true,
+            isTableHeader: isTable && block.meta === 'header',
+            meta: lineIdxInBlock === 0 ? (block.meta || null) : null,
+            effFontSize,
+            blockIndex: bi,
+            charStart: runningCharOffset + origStart,
+            charEnd: runningCharOffset + origEnd
+          });
+          lineIdxInBlock++;
+        };
+
+        for (let si = 0; si < segments.length; si++) {
+          const seg = segments[si];
+          const tok = seg.segment;
+          const tokStart = seg.index;
+          const tokEnd = tokStart + tok.length;
+
+          if (lineText.length === 0 && /^[ \t]+$/.test(tok)) {
+            lineStartOrig = tokEnd;
+            continue;
+          }
+
+          const linePrefix = lineIdxInBlock === 0 ? prefix : continuationPrefix;
+          const candidate = lineText + tok;
+          const w = this.ctx.measureText(linePrefix + candidate).width;
+          if (w > thaiMaxExtent && lineText.length > 0) {
+            const trimmedEnd = lineText.replace(/[ \t]+$/, '');
+            emitThaiLine(trimmedEnd, lineStartOrig, lineStartOrig + trimmedEnd.length);
+            if (/^[ \t]+$/.test(tok)) {
+              lineText = '';
+              lineStartOrig = tokEnd;
+            } else {
+              lineText = tok;
+              lineStartOrig = tokStart;
+            }
+          } else {
+            if (lineText.length === 0) lineStartOrig = tokStart;
+            lineText = candidate;
+          }
+        }
+        if (lineText.trim().length > 0) {
+          const trimmedEnd = lineText.replace(/[ \t]+$/, '');
+          emitThaiLine(trimmedEnd, lineStartOrig, lineStartOrig + trimmedEnd.length);
+        }
+
+        if (isHeading && headingLevel <= 2 && currentLines.length > 0 && currentLines.length < linesPerPage) {
+          pushLine({
+            text: '',
+            styles: null,
+            blockType: 'blank',
+            isHeading: false,
+            isBlank: true,
+            blockIndex: bi,
+            charStart: runningCharOffset + rawText.length,
+            charEnd: runningCharOffset + rawText.length
+          });
+        }
+        runningCharOffset += rawText.length;
+        continue;
+      }
+
+      // Break rawText into lines cleanly (CJK / Latin / Cyrillic / French / Korean)
       const len = rawText.length;
       let pos = 0;
       let lineIdxInBlock = 0;
@@ -458,12 +560,12 @@ class BookPaginator {
             }
           } else if (NO_LINE_END.has(lastCh) && end - pos > 2) {
             end--;
-          } else if (!isVertical && /[A-Za-z0-9]/.test(nextCh) && /[A-Za-z0-9]/.test(lastCh)) {
+          } else if (!isVertical && this._isWordChar(nextCh) && this._isWordChar(lastCh)) {
             let back = end - 1;
-            while (back > pos && /[A-Za-z0-9]/.test(rawText[back - 1]) && end - back < 14) {
+            while (back > pos && this._isWordChar(rawText[back - 1]) && end - back < 24) {
               back--;
             }
-            if (back > pos && rawText[back - 1] === ' ') {
+            if (back > pos && (rawText[back - 1] === ' ' || rawText[back - 1] === '\u00A0' || rawText[back - 1] === '-')) {
               end = back;
             }
           }
@@ -495,6 +597,9 @@ class BookPaginator {
         });
 
         pos = end;
+        if (!isVertical && !isCode) {
+          while (pos < len && rawText[pos] === ' ') pos++;
+        }
         lineIdxInBlock++;
       }
 
