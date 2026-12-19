@@ -558,13 +558,14 @@
     try {
       const encoding = opts.encoding || 'auto';
       const reflow = opts.reflow !== undefined ? opts.reflow : settings.autoReflow;
-      const convertMode = opts.convertMode || 'none';
+      const explicitConvert = opts.convertMode !== undefined;
+      const convertMode = explicitConvert ? opts.convertMode : 'none';
       const res = await hostCall('loadBook', {
         path,
         encoding,
         reflow,
         convertMode,
-        autoConvertS2T: convertMode === 'none' && settings.autoConvert,
+        autoConvertS2T: !explicitConvert && settings.autoConvert,
         useTwPhrases: settings.useTwPhrases
       });
 
@@ -601,12 +602,13 @@
     showToast('正在下載網頁文章…', 2500);
     try {
       const encoding = opts.encoding || 'auto';
-      const convertMode = opts.convertMode || 'none';
+      const explicitConvert = opts.convertMode !== undefined;
+      const convertMode = explicitConvert ? opts.convertMode : 'none';
       const res = await hostCall('loadUrl', {
         url: url.trim(),
         encoding,
         convertMode,
-        autoConvertS2T: convertMode === 'none' && settings.autoConvert,
+        autoConvertS2T: !explicitConvert && settings.autoConvert,
         useTwPhrases: settings.useTwPhrases
       });
 
