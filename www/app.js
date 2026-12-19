@@ -1230,16 +1230,16 @@
     const tab = getActiveTab();
     els.chapterList.innerHTML = '';
     if (!tab || !tab.layout) {
-      els.chapterCountLabel.textContent = '尚未開啟書籍';
+      els.chapterCountLabel.textContent = t('noBookOpen');
       return;
     }
     const chapters = tab.book.chapters || [];
     els.chapterCountLabel.textContent = chapters.length > 0
-      ? `共偵測到 ${chapters.length} 個章節`
-      : '未偵測到章節標題';
+      ? t('chapterCount', { count: chapters.length })
+      : t('noChapters');
 
     if (chapters.length === 0) {
-      els.chapterList.innerHTML = '<div class="help-note" style="padding:12px">本書未包含「第X章／節／回／部／篇」或標題樣式，您仍可使用頁次跳轉或全文搜尋功能。</div>';
+      els.chapterList.innerHTML = `<div class="help-note" style="padding:12px">${escapeHtml(t('noChaptersHint'))}</div>`;
       return;
     }
 

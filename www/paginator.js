@@ -336,8 +336,11 @@ class BookPaginator {
       const isRtlBlock = isHorizontalRtl || (!isVertical && this._hasRtlScript(rawText));
 
       // Word-level connected-script wrapping for Persian / Arabic RTL text
-      // (measures whole words so cursive shaping width stays accurate and words never break mid-glyph)
+      // Measure using the exact RTL font stack rendered by CSS (.h-line.is-rtl-line) so zero glyphs clip
       if (!isVertical && isRtlBlock && !isCode) {
+        const rtlWeight = (isHeading || bold) ? '700' : '400';
+        this._configureFont(`${style} ${rtlWeight} ${effFontSize}px "Vazirmatn", "Segoe UI", "Tahoma", "Arial", sans-serif`);
+        const rtlMaxExtent = Math.max(fontSize * 3, effMaxExtent - 10);
         const tokens = rawText.match(/\S+|\s+/g) || [rawText];
         let lineText = '';
         let lineStartOrig = 0;
@@ -387,7 +390,7 @@ class BookPaginator {
           const linePrefix = lineIdxInBlock === 0 ? prefix : continuationPrefix;
           const candidate = lineText + tok;
           const w = this.ctx.measureText(linePrefix + candidate).width;
-          if (w > effMaxExtent && lineText.length > 0) {
+          if (w > rtlMaxExtent && lineText.length > 0) {
             const trimmedEnd = lineText.replace(/\s+$/, '');
             emitRtlLine(trimmedEnd, lineStartOrig, lineStartOrig + trimmedEnd.length);
             lineText = /^\s+$/.test(tok) ? '' : tok;
