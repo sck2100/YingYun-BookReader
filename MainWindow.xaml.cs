@@ -163,8 +163,9 @@ public partial class MainWindow : Window
         {
             Title = "開啟電子書檔案",
             Multiselect = true,
-            Filter = "所有支援電子書 (*.txt;*.epub;*.docx;*.html;*.htm;*.md)|*.txt;*.epub;*.docx;*.html;*.htm;*.md|" +
+            Filter = "所有支援電子書 (*.txt;*.epub;*.updb;*.pdb;*.docx;*.html;*.htm;*.md)|*.txt;*.epub;*.updb;*.pdb;*.docx;*.html;*.htm;*.md|" +
                      "純文字檔 (*.txt)|*.txt|" +
+                     "好讀 / PalmDB 電子書 (*.updb;*.pdb)|*.updb;*.pdb|" +
                      "EPUB 電子書 (*.epub)|*.epub|" +
                      "Word 文件 (*.docx)|*.docx|" +
                      "網頁檔 (*.html;*.htm)|*.html;*.htm|" +

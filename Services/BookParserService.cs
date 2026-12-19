@@ -65,6 +65,7 @@ public class BookParserService
         {
             ".epub" => ParseEpub(filePath, defaultTitle),
             ".docx" => ParseDocx(filePath, defaultTitle),
+            ".updb" or ".pdb" => ParsePalmDb(filePath, defaultTitle, forcedEncoding, reflow),
             ".html" or ".htm" => ParseHtmlFile(filePath, defaultTitle, forcedEncoding),
             ".md" or ".markdown" => ParseMarkdownFile(filePath, defaultTitle, forcedEncoding),
             _ => ParseTextFile(filePath, defaultTitle, forcedEncoding, reflow)
@@ -778,6 +779,299 @@ public class BookParserService
         if (line.Length < 2 || line.Length > 48) return false;
         if (line.EndsWith('，') || line.EndsWith('。') || line.EndsWith('、') || line.EndsWith('；')) return false;
         return ChapterRegex.IsMatch(line);
+    }
+
+    private static BookDocument ParsePalmDb(string filePath, string fallbackTitle, string? forcedEncoding, bool reflow)
+    {
+        byte[] data = File.ReadAllBytes(filePath);
+        if (data.Length < 78)
+            throw new InvalidDataException("無效的 PDB / UPDB 檔案（標頭長度不足）");
+
+        string dbType = Encoding.ASCII.GetString(data, 60, 4);
+        string creator = Encoding.ASCII.GetString(data, 64, 4);
+        int numRecs = (data[76] << 8) | data[77];
+
+        if (numRecs <= 0 || 78 + numRecs * 8 > data.Length)
+            throw new InvalidDataException("無效的 PDB / UPDB 紀錄表");
+
+        var offsets = new int[numRecs + 1];
+        for (int i = 0; i < numRecs; i++)
+        {
+            int pos = 78 + i * 8;
+            uint off = ((uint)data[pos] << 24) | ((uint)data[pos + 1] << 16) | ((uint)data[pos + 2] << 8) | data[pos + 3];
+            offsets[i] = (int)Math.Min(off, (uint)data.Length);
+        }
+        offsets[numRecs] = data.Length;
+
+        byte[] GetRecord(int idx)
+        {
+            int start = offsets[idx];
+            int end = Math.Max(start, offsets[idx + 1]);
+            int len = end - start;
+            var buf = new byte[len];
+            Buffer.BlockCopy(data, start, buf, 0, len);
+            return buf;
+        }
+
+        // Case 1: Haodoo Unicode PDB (BOOK / MTIU) or Haodoo Big5 PDB (BOOK / MTIT)
+        if (dbType == "BOOK" && (creator == "MTIU" || creator == "MTIT"))
+        {
+            bool isUnicode = creator == "MTIU";
+            Encoding textEnc = isUnicode ? Encoding.Unicode : Encoding.GetEncoding(950);
+
+            var doc = new BookDocument
+            {
+                Title = fallbackTitle,
+                Format = isUnicode ? "updb" : "pdb",
+                DetectedEncoding = isUnicode ? "UTF-16LE (Haodoo UPDB)" : "Big5 (Haodoo PDB)"
+            };
+
+            byte[] rec0 = GetRecord(0);
+            int chapterCount = Math.Max(0, numRecs - 1);
+            var tocTitles = new List<string>();
+
+            if (rec0.Length > 8)
+            {
+                byte[] headerPayload = rec0[8..];
+                List<byte[]> parts = isUnicode
+                    ? SplitByteSequence(headerPayload, new byte[] { 0x1B, 0x00 })
+                    : SplitByteSequence(headerPayload, new byte[] { 0x1B });
+
+                if (parts.Count > 0 && parts[0].Length > 0)
+                {
+                    string parsedTitle = CleanHaodooText(textEnc.GetString(parts[0])).Trim();
+                    if (!string.IsNullOrWhiteSpace(parsedTitle))
+                        doc.Title = parsedTitle;
+                }
+
+                if (parts.Count > 3 && parts[3].Length > 0)
+                {
+                    string countStr = Encoding.ASCII.GetString(parts[3]).Trim('\0', ' ', '\r', '\n');
+                    if (int.TryParse(countStr, out int parsedCount) && parsedCount > 0)
+                        chapterCount = Math.Min(parsedCount, numRecs - 1);
+                }
+
+                if (parts.Count > 4)
+                {
+                    if (isUnicode)
+                    {
+                        string tocRaw = CleanHaodooText(textEnc.GetString(parts[4]));
+                        foreach (var line in tocRaw.Split('\n'))
+                        {
+                            string t = line.Trim();
+                            if (t.Length > 0) tocTitles.Add(t);
+                        }
+                    }
+                    else
+                    {
+                        // MTIT separates chapter titles either by 0x1B (extra parts) or by newlines
+                        for (int p = 4; p < parts.Count; p++)
+                        {
+                            string chunk = CleanHaodooText(textEnc.GetString(parts[p]));
+                            foreach (var line in chunk.Split('\n'))
+                            {
+                                string t = line.Trim();
+                                if (t.Length > 0) tocTitles.Add(t);
+                            }
+                        }
+                    }
+                }
+            }
+
+            // Read chapter records 1 .. chapterCount (skip trailing 0xFFFF bookmark record)
+            for (int r = 1; r <= chapterCount && r < numRecs; r++)
+            {
+                byte[] rec = GetRecord(r);
+                if (rec.Length == 0 || (rec.Length <= 4 && rec[0] == 0xFF)) continue;
+
+                string rawText = CleanHaodooText(textEnc.GetString(rec));
+                string? tocTitle = (r - 1 < tocTitles.Count) ? tocTitles[r - 1] : null;
+                int chapterBlockStart = doc.Blocks.Count;
+
+                var lines = rawText.Split('\n');
+                int startLineIdx = 0;
+
+                // Skip leading blank lines
+                while (startLineIdx < lines.Length && string.IsNullOrWhiteSpace(lines[startLineIdx]))
+                    startLineIdx++;
+
+                if (!string.IsNullOrWhiteSpace(tocTitle))
+                {
+                    doc.Blocks.Add(new BookBlock("heading", tocTitle, 1));
+                    doc.Chapters.Add(new BookChapter(tocTitle, chapterBlockStart, 1));
+
+                    // Avoid duplicating the chapter heading if the first body line repeats it
+                    if (startLineIdx < lines.Length &&
+                        lines[startLineIdx].Trim().Equals(tocTitle, StringComparison.Ordinal))
+                    {
+                        startLineIdx++;
+                    }
+                }
+
+                var remaining = startLineIdx < lines.Length ? lines[startLineIdx..] : Array.Empty<string>();
+                if (reflow)
+                {
+                    ReflowLinesToBlocks(remaining, doc.Blocks);
+                }
+                else
+                {
+                    foreach (var line in remaining)
+                    {
+                        string trimmed = line.Trim();
+                        if (trimmed.Length == 0) continue;
+                        doc.Blocks.Add(new BookBlock("paragraph", trimmed));
+                    }
+                }
+            }
+
+            return doc;
+        }
+
+        // Case 2: Standard PalmDOC (TEXt / REAd) — uncompressed (1) or LZ77 compressed (2)
+        if (dbType == "TEXt" && creator == "REAd")
+        {
+            byte[] rec0 = GetRecord(0);
+            int compression = rec0.Length >= 2 ? ((rec0[0] << 8) | rec0[1]) : 1;
+            int textRecCount = rec0.Length >= 10 ? ((rec0[8] << 8) | rec0[9]) : (numRecs - 1);
+            textRecCount = Math.Min(textRecCount, numRecs - 1);
+
+            using var ms = new MemoryStream();
+            for (int r = 1; r <= textRecCount; r++)
+            {
+                byte[] rec = GetRecord(r);
+                if (compression == 2)
+                {
+                    byte[] decomp = DecompressPalmDocLz77(rec);
+                    ms.Write(decomp, 0, decomp.Length);
+                }
+                else
+                {
+                    ms.Write(rec, 0, rec.Length);
+                }
+            }
+
+            var (decoded, encName) = EncodingService.DecodeBytes(ms.ToArray(), forcedEncoding);
+            string cleaned = CleanHaodooText(decoded);
+            string pdbTitle = EncodingService.DecodeBytes(data[..32].TakeWhile(b => b != 0).ToArray()).Text.Trim();
+            var doc = ParseRawText(cleaned, string.IsNullOrWhiteSpace(pdbTitle) ? fallbackTitle : pdbTitle, $"{encName} (PalmDOC)", reflow);
+            doc.Format = "pdb";
+            return doc;
+        }
+
+        throw new InvalidDataException($"不支援的 PalmDB 格式（Type={dbType}, Creator={creator}）");
+    }
+
+    private static List<byte[]> SplitByteSequence(byte[] source, byte[] delimiter)
+    {
+        var result = new List<byte[]>();
+        int start = 0;
+        int dLen = delimiter.Length;
+        int i = 0;
+        while (i <= source.Length - dLen)
+        {
+            bool match = true;
+            for (int k = 0; k < dLen; k++)
+            {
+                if (source[i + k] != delimiter[k]) { match = false; break; }
+            }
+            if (match)
+            {
+                var part = new byte[i - start];
+                Buffer.BlockCopy(source, start, part, 0, part.Length);
+                result.Add(part);
+                i += dLen;
+                start = i;
+            }
+            else
+            {
+                i++;
+            }
+        }
+        var tail = new byte[source.Length - start];
+        Buffer.BlockCopy(source, start, tail, 0, tail.Length);
+        result.Add(tail);
+        return result;
+    }
+
+    private static byte[] DecompressPalmDocLz77(byte[] input)
+    {
+        var output = new List<byte>(input.Length * 2);
+        int i = 0;
+        while (i < input.Length)
+        {
+            byte c = input[i++];
+            if (c == 0 || (c >= 0x09 && c <= 0x7F))
+            {
+                output.Add(c);
+            }
+            else if (c >= 0x01 && c <= 0x08)
+            {
+                for (int k = 0; k < c && i < input.Length; k++)
+                    output.Add(input[i++]);
+            }
+            else if (c >= 0xC0)
+            {
+                output.Add(0x20);
+                output.Add((byte)(c ^ 0x80));
+            }
+            else if (c >= 0x80 && c <= 0xBF && i < input.Length)
+            {
+                int pair = ((c << 8) | input[i++]) & 0x3FFF;
+                int dist = pair >> 3;
+                int len = (pair & 0x07) + 3;
+                for (int k = 0; k < len; k++)
+                {
+                    int srcIdx = output.Count - dist;
+                    output.Add(srcIdx >= 0 && srcIdx < output.Count ? output[srcIdx] : (byte)0x20);
+                }
+            }
+        }
+        return output.ToArray();
+    }
+
+    /// <summary>
+    /// Cleans Haodoo UPDB/PDB text: strips BOM/NUL control bytes and normalizes
+    /// vertical presentation-form punctuation into standard CJK punctuation so
+    /// both vertical-rl and horizontal-tb render crisply on any Windows font.
+    /// </summary>
+    private static string CleanHaodooText(string s)
+    {
+        if (string.IsNullOrEmpty(s)) return string.Empty;
+        var sb = new StringBuilder(s.Length);
+        for (int i = 0; i < s.Length; i++)
+        {
+            char c = s[i];
+            if (c == '\uFEFF' || c == '\0' || c == '\x1B') continue;
+            if (c == '\r') continue;
+            sb.Append(c switch
+            {
+                '﹁' => '「',
+                '﹂' => '」',
+                '﹃' => '『',
+                '﹄' => '』',
+                '︵' => '（',
+                '︶' => '）',
+                '︽' => '《',
+                '︾' => '》',
+                '︿' => '〈',
+                '﹀' => '〉',
+                '︹' => '〔',
+                '︺' => '〕',
+                '︻' => '【',
+                '︼' => '】',
+                '︱' => '—',
+                '︲' => '—',
+                '︙' => '…',
+                '︑' => '、',
+                '︒' => '。',
+                '︔' => '；',
+                '︓' => '：',
+                '︕' => '！',
+                '︖' => '？',
+                _ => c
+            });
+        }
+        return sb.ToString();
     }
 
     private static void FinalizeDocument(BookDocument doc)

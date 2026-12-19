@@ -19,7 +19,7 @@ public class FileSystemService
 {
     public static readonly HashSet<string> SupportedExtensions = new(StringComparer.OrdinalIgnoreCase)
     {
-        ".txt", ".epub", ".docx", ".html", ".htm", ".md", ".markdown"
+        ".txt", ".epub", ".updb", ".pdb", ".docx", ".html", ".htm", ".md", ".markdown"
     };
 
     private static readonly HashSet<string> ImageExtensions = new(StringComparer.OrdinalIgnoreCase)
@@ -46,7 +46,7 @@ public class FileSystemService
     public string LegacyHelpPath { get; }
     public string DataDir { get; }
 
-    private const string BundleVersion = "3.0.1-yingyun";
+    private const string BundleVersion = "3.0.2-yingyun";
 
     public FileSystemService()
     {
