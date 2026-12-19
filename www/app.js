@@ -257,14 +257,24 @@
         systemFonts = data.fonts || [];
         if (data.settings && typeof data.settings === 'object' && Object.keys(data.settings).length > 0) {
           settings = { ...DEFAULT_SETTINGS, ...data.settings };
-          // Upgrade v1 saved settings so smart reflow defaults to ON for classic hard-wrapped .txt novels
           if (!data.settings.settingsVersion || data.settings.settingsVersion < 2) {
             settings.autoReflow = true;
             settings.settingsVersion = 2;
             persistSettings();
           }
+          // If upgrading from older settings without saved language, auto-detect OS locale once
+          if (!data.settings.language && window.I18N) {
+            settings.language = window.I18N.detectBestLocale(data.systemLocale);
+          }
         } else {
-          // Pick warm rice paper texture by default if available
+          // Brand-new first launch: auto-detect OS language & match natural reading direction!
+          if (window.I18N) {
+            const detected = window.I18N.detectBestLocale(data.systemLocale);
+            settings.language = detected;
+            settings.direction = window.I18N.defaultDirectionForLocale(detected);
+            // Only auto-convert Simplified -> Taiwan Traditional by default for zh-TW users
+            settings.autoConvert = (detected === 'zh-TW');
+          }
           const paperBg = backgrounds.find(b => b.name.includes('宣紙') || b.name.includes('信紙')) || backgrounds[0];
           if (paperBg) {
             settings.bgType = 'image';

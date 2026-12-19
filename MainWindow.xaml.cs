@@ -1,4 +1,5 @@
 using System.Diagnostics;
+using System.Globalization;
 using System.IO;
 using System.Text;
 using System.Text.Json;
@@ -153,6 +154,7 @@ public partial class MainWindow : Window
             readingState = JsonSerializer.Deserialize<JsonElement>(stateJson),
             phraseCount = _converter.LoadedPhraseCount,
             hasLegacyHelp = File.Exists(legacyHelpPath),
+            systemLocale = CultureInfo.CurrentUICulture.Name,
             startupFiles
         };
     }

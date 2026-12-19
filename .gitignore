@@ -12,3 +12,6 @@ publish/
 # Runtime portable user data & WebView2 cache
 UserData/
 *.log
+
+# Never commit local copyrighted test books if placed nearby
+測試檔案/

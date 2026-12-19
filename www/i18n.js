@@ -10,8 +10,26 @@
     { code: 'en',    label: 'English',  dir: 'ltr' },
     { code: 'ja',    label: '日本語',    dir: 'ltr' },
     { code: 'ko',    label: '한국어',    dir: 'ltr' },
-    { code: 'fa',    label: 'فارسی',    dir: 'rtl' }
+    { code: 'fa',    label: 'فارسی',    dir: 'rtl' },
+    { code: 'ar',    label: 'العربية',  dir: 'rtl' }
   ];
+
+  function detectBestLocale(systemLocale) {
+    const raw = (systemLocale || navigator.language || 'en').toLowerCase().replace('_', '-');
+    if (raw.startsWith('zh-tw') || raw.startsWith('zh-hk') || raw.startsWith('zh-mo') || raw.startsWith('zh-hant')) return 'zh-TW';
+    if (raw.startsWith('zh')) return 'zh-CN';
+    if (raw.startsWith('ja')) return 'ja';
+    if (raw.startsWith('ko')) return 'ko';
+    if (raw.startsWith('fa') || raw.startsWith('prs')) return 'fa';
+    if (raw.startsWith('ar')) return 'ar';
+    return 'en';
+  }
+
+  function defaultDirectionForLocale(code) {
+    if (code === 'zh-TW' || code === 'zh-CN' || code === 'ja') return 'vertical';
+    if (code === 'fa' || code === 'ar') return 'horizontal-rtl';
+    return 'horizontal';
+  }
 
   const cache = new Map();
   let currentLang = 'zh-TW';
@@ -76,6 +94,8 @@
 
   window.I18N = {
     SUPPORTED_LOCALES,
+    detectBestLocale,
+    defaultDirectionForLocale,
     setLanguage,
     t,
     applyDomTranslations,
