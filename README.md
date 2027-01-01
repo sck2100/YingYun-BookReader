@@ -36,8 +36,8 @@
 ## 快速開始（使用者）
 
 1. 前往本倉庫的 **Releases** 頁面下載：
-   - **推薦（免安裝單檔版）**：`YingYun-BookReader-v3.3.0-Portable.exe`（內建 .NET 8，雙擊直接看書）
-   - **輕量資料夾版**：`YingYun-BookReader-v3.3.0-Lite.zip`（解壓後雙擊 `鶯韻中文電子書閱覽器.exe`，需系統裝有 .NET 8 Desktop Runtime）
+   - **推薦（免安裝單檔版）**：`YingYun-BookReader-v3.3.1-Portable.exe`（內建 .NET 8，雙擊直接看書）
+   - **輕量資料夾版**：`YingYun-BookReader-v3.3.1-Lite.zip`（解壓後雙擊 `鶯韻中文電子書閱覽器.exe`，需系統裝有 .NET 8 Desktop Runtime）
 2. 開啟後歡迎頁附有內建古典文選試讀本，或直接把 `.txt` / `.epub` / `.docx` 拖進視窗即可閱讀。
 3. **系統需求**：Windows 10 / 11（64 位元）、.NET 8 Desktop Runtime 與 Microsoft Edge WebView2 Runtime（Windows 11 與多數新版 Windows 10 已內建 WebView2）。
 
@@ -45,8 +45,8 @@
 
 | 快捷鍵 / 操作 | 功能 |
 | --- | --- |
-| `PageDown` / `Space` / 滾輪向下 | 下一頁 |
-| `PageUp` / 滾輪向上 | 上一頁 |
+| `PageDown` / `↓` / `Space` / 滾輪向下 | 下一頁 |
+| `PageUp` / `↑` / 滾輪向上 | 上一頁 |
 | `Home` / `End` | 首頁／最末頁 |
 | `Alt+Enter` / `F11` / 雙擊書頁 | 切換全螢幕閱讀（`Esc` 離開） |
 | 滑鼠右鍵點擊書頁 | 呼叫快捷功能選單 |
@@ -95,7 +95,7 @@ dotnet publish ModernBookReader.csproj -c Release -r win-x64 --self-contained fa
 
 ### Quick Download (Windows 10 / 11 x64)
 1. Go to [**Releases**](https://github.com/sck2100/YingYun-BookReader/releases/latest).
-2. Download **`YingYun-BookReader-v3.3.0-Portable.exe`** (self-contained single file, ~72 MB, no .NET installation required) — or **`YingYun-BookReader-v3.3.0-Lite.zip`** (~3.5 MB, requires .NET 8 Desktop Runtime).
+2. Download **`YingYun-BookReader-v3.3.1-Portable.exe`** (self-contained single file, ~72 MB, no .NET installation required) — or **`YingYun-BookReader-v3.3.1-Lite.zip`** (~3.5 MB, requires .NET 8 Desktop Runtime).
 3. Double-click to run and drag any book into the window. The interface language and default writing direction automatically adapt to your Windows system locale!
 
 ### Contributing

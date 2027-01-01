@@ -1739,6 +1739,7 @@
     // Quick Language Switcher in Top Bar & Settings Modal
     els.selQuickLang?.addEventListener('change', () => {
       applyLanguage(els.selQuickLang.value, true);
+      els.selQuickLang.blur();
     });
     $('optLanguage')?.addEventListener('change', () => {
       applyLanguage($('optLanguage').value, true);
@@ -1761,6 +1762,7 @@
       applyAllVisualSettings();
       persistSettings();
       repaginateActiveTab();
+      els.selQuickFont.blur();
     });
     $('btnFontDec').addEventListener('click', () => {
       settings.fontSize = Math.max(14, settings.fontSize - 1);
@@ -1790,9 +1792,11 @@
     // Convert / Encoding / Reflow
     els.selConvert.addEventListener('change', () => {
       reloadActiveTabWithOptions({ convertMode: els.selConvert.value });
+      els.selConvert.blur();
     });
     els.selEncoding.addEventListener('change', () => {
       reloadActiveTabWithOptions({ encoding: els.selEncoding.value });
+      els.selEncoding.blur();
     });
     els.btnReflow.addEventListener('click', () => {
       const tab = getActiveTab();
@@ -1934,6 +1938,9 @@
     els.pageSlider.addEventListener('input', () => {
       goToPage(parseInt(els.pageSlider.value, 10), false);
     });
+    els.pageSlider.addEventListener('change', () => {
+      els.pageSlider.blur();
+    });
 
     // Right-click Context Menu on Book Surface
     els.bookSurface.addEventListener('contextmenu', (e) => {
@@ -2045,10 +2052,15 @@
 
       if (inInput) return;
 
-      if (e.key === 'PageDown' || e.key === ' ') {
+      const modalOpen = !els.settingsModal.classList.contains('hidden')
+        || !els.urlModal.classList.contains('hidden')
+        || !els.jumpModal.classList.contains('hidden');
+      if (modalOpen) return;
+
+      if (e.key === 'PageDown' || e.key === 'ArrowDown' || e.key === ' ') {
         e.preventDefault();
         nextPage();
-      } else if (e.key === 'PageUp') {
+      } else if (e.key === 'PageUp' || e.key === 'ArrowUp') {
         e.preventDefault();
         prevPage();
       } else if (e.key === 'ArrowLeft') {
